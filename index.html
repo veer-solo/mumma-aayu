@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#e7a13a" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<title>Mumma &amp; Aayu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --ink:#3a2a26;--ink-soft:#75605a;--gold:#e7a13a;--gold-deep:#c8801f;
+  --rose:#d96a83;--rose-soft:#f7d9df;--cream:#fbf4ea;--card:#fffaf3;--line:#f0e2d1;
+  --mint:#bfe3d4;--shadow:0 14px 34px rgba(122,80,40,.16);--shadow-soft:0 8px 20px rgba(122,80,40,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased}
+
+/* ---------- SLIDER ---------- */
+#deck{height:100dvh;overflow:hidden;position:relative;max-width:520px;margin:0 auto}
+#panels{display:flex;height:100%;transition:transform .42s cubic-bezier(.4,0,.2,1)}
+.panel{min-width:100%;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.nav{position:fixed;top:50%;transform:translateY(-50%);z-index:40;width:42px;height:42px;border-radius:50%;
+  border:none;background:rgba(255,255,255,.82);box-shadow:var(--shadow-soft);color:var(--ink);font-size:22px;
+  font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.nav:active{transform:translateY(-50%) scale(.92)}
+.nav.prev{left:10px}.nav.next{right:10px}.nav[disabled]{opacity:0;pointer-events:none}
+#dots{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);left:50%;transform:translateX(-50%);z-index:40;
+  display:flex;gap:8px;background:rgba(255,255,255,.7);padding:8px 12px;border-radius:30px;backdrop-filter:blur(4px);box-shadow:var(--shadow-soft)}
+#dots b{width:8px;height:8px;border-radius:50%;background:#e3cdb6;transition:all .25s}
+#dots b.on{background:var(--gold);width:22px;border-radius:5px}
+#dots b .lbl{display:none}
+
+/* ---------- HOME PANEL (Mumma's Corner) ---------- */
+.sky{position:relative;padding:calc(env(safe-area-inset-top) + 30px) 22px 60px;overflow:hidden;transition:background 1.2s ease;border-radius:0 0 30px 30px}
+.sky.morning{background:linear-gradient(170deg,#ffe2c0,#ffd0d6 60%,#fbe8d0)}
+.sky.midday{background:linear-gradient(170deg,#bfe2ff,#e3f1ff 55%,#fbf2e6)}
+.sky.evening{background:linear-gradient(170deg,#ffd7ab,#f6aebd 55%,#d9a8cb)}
+.sky.night{background:linear-gradient(170deg,#241f4a,#352a5f 55%,#46376a)}
+.sky.night .greeting,.sky.night .today{color:#fdf6ec}.sky.night .sub{color:#d8cff0}
+.sun{position:absolute;width:120px;height:120px;border-radius:50%;top:-26px;right:-10px;filter:blur(2px);opacity:.85;background:radial-gradient(circle,#fff7df,#ffd98a 55%,transparent 72%)}
+.sky.night .sun{background:radial-gradient(circle,#fdf6e3,#f3e7b8 45%,transparent 68%);width:80px;height:80px}
+.stars{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.sky.night .stars{opacity:1}
+.star{position:absolute;background:#fff;border-radius:50%;animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:.95}}
+.sky-inner{position:relative;z-index:2}
+.greeting{font-family:'Fraunces',serif;font-weight:600;font-size:33px;line-height:1.1;margin:0;color:var(--ink)}
+.today{font-weight:700;font-size:15px;margin:8px 0 0;color:var(--ink)}
+.sub{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:15px;color:var(--ink-soft);font-weight:600}
+.stack{padding:0 18px 30px;margin-top:-34px;position:relative;z-index:3;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border-radius:22px;padding:20px;box-shadow:var(--shadow-soft);border:1px solid var(--line)}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.10em;text-transform:uppercase;color:var(--gold-deep);margin:0 0 12px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--rose)}
+.note{background:radial-gradient(120% 120% at 0% 0%,#fff6ec,#fffaf3 55%),var(--card);box-shadow:var(--shadow);border:1px solid #f3e4d3;position:relative;overflow:hidden}
+.note::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(231,161,58,.18),transparent 70%)}
+.note .body{font-family:'Fraunces',serif;font-size:23px;line-height:1.42;font-weight:500;margin:4px 0 0;position:relative;z-index:2}
+.note .sign{margin-top:16px;font-weight:800;color:var(--rose);font-size:15px}
+.heart-tap{position:absolute;inset:0;cursor:pointer}
+.reach{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;border:none;border-radius:18px;padding:18px 12px;font-family:'Nunito';font-weight:800;font-size:16px;color:#fff;cursor:pointer;text-decoration:none;box-shadow:var(--shadow-soft);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.call{background:linear-gradient(135deg,#e7a13a,#d9822a)}.btn.wa{background:linear-gradient(135deg,#3fb56b,#22995a)}
+.btn svg{width:21px;height:21px;fill:#fff;flex:0 0 auto}
+.rem-list{display:flex;flex-direction:column;gap:10px}
+.rem{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:15px;background:var(--cream);border:1px solid var(--line)}
+.rem .check{width:26px;height:26px;border-radius:50%;border:2.4px solid var(--gold);flex:0 0 auto;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.rem.done .check{background:var(--gold);border-color:var(--gold)}.rem.done .check::after{content:"✓";color:#fff;font-weight:900;font-size:15px}
+.rem.done .txt{color:var(--ink-soft);text-decoration:line-through}
+.rem .txt{flex:1;font-weight:700;font-size:16px}
+.rem .time{font-size:13px;font-weight:800;color:var(--gold-deep);background:#fbeccf;padding:3px 10px;border-radius:20px}
+.rem .del{background:none;border:none;color:#cbb4ad;font-size:20px;cursor:pointer;padding:0 4px;line-height:1}
+.add-row{display:flex;flex-direction:column;gap:9px;margin-top:13px}
+.add-row .r2{display:flex;gap:9px}
+.add-row input{border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px;font-family:'Nunito';font-weight:600;font-size:15px;color:var(--ink);width:100%;min-width:0}
+.add-row .r2 input[type=time]{flex:1}
+.add-row input:focus{outline:2px solid var(--gold);border-color:transparent}
+.add-row button{border:none;background:var(--ink);color:#fff;border-radius:13px;flex:0 0 56px;height:48px;font-size:24px;font-weight:700;cursor:pointer}
+.mem-photo{width:100%;height:200px;border-radius:16px;object-fit:cover;display:block}
+.mem-ph{width:100%;height:160px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:44px;background:linear-gradient(135deg,#ffe0c8,#f7c0cd)}
+.mem-cap{font-family:'Fraunces',serif;font-size:18px;font-weight:500;margin:14px 2px 0}
+.thought{font-family:'Fraunces',serif;font-size:19px;line-height:1.5;font-weight:500;font-style:italic;margin:0}
+.go-aayu{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#f6b4c3,#e7a13a);color:#fff;border:none;border-radius:20px;padding:18px;font-family:'Nunito';font-weight:900;font-size:17px;cursor:pointer;box-shadow:var(--shadow)}
+.foot{text-align:center;padding:18px 20px 80px;color:var(--ink-soft);font-weight:700;font-size:14px}.foot .h{color:var(--rose)}
+
+/* ---------- KITCHEN PANEL ---------- */
+.room{position:relative;height:100%;display:flex;flex-direction:column}
+.room-head{position:relative;z-index:5;padding:calc(env(safe-area-inset-top) + 14px) 18px 6px;text-align:center}
+.room-title{font-family:'Fraunces',serif;font-weight:700;font-size:24px;margin:0;color:#fff;text-shadow:0 2px 8px rgba(120,70,30,.35)}
+.meter{margin:10px auto 0;max-width:240px;background:rgba(255,255,255,.55);border-radius:20px;padding:6px 10px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-soft)}
+.meter .ic{font-size:16px}
+.meter .bar{flex:1;height:10px;border-radius:6px;background:#f1ddd0;overflow:hidden}
+.meter .fill{height:100%;width:70%;border-radius:6px;background:linear-gradient(90deg,#f6a6a0,#e7a13a);transition:width .5s}
+.scene{position:relative;flex:1;overflow:hidden}
+.kitchen-bg{position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,#ffe9c7 0%,#ffe9c7 52%, #f3c89a 52%, #e9b988 100%);}
+.kwindow{position:absolute;top:9%;left:50%;transform:translateX(-50%);width:46%;height:30%;border-radius:14px;
+  background:linear-gradient(180deg,#bfe6ff,#e8f6ff);border:7px solid #fff;box-shadow:var(--shadow-soft)}
+.kwindow::before,.kwindow::after{content:"";position:absolute;background:#fff}
+.kwindow::before{left:50%;top:0;bottom:0;width:5px;margin-left:-2.5px}
+.kwindow::after{top:50%;left:0;right:0;height:5px;margin-top:-2.5px}
+.ksun{position:absolute;top:13%;left:38%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff3c4,#ffd870)}
+.kshelf{position:absolute;top:46%;left:8%;width:84%;height:8px;border-radius:4px;background:#d9a066;opacity:.5}
+.counter-jar{position:absolute;top:40%;font-size:24px}
+/* high chair + aayu */
+.chair{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:230px;height:300px}
+.chair svg.furniture{position:absolute;inset:0}
+.aayu-slot{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:172px}
+.tray{position:absolute;left:0;right:0;bottom:96px;height:14px;background:linear-gradient(#f6d9a8,#e8b572);border-radius:8px;box-shadow:0 3px 0 #d49b4f}
+/* AAYU character (shared) */
+.aayu{width:100%;transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite;display:block}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.015)}}
+.aayu.eat{animation:nom .5s ease}
+@keyframes nom{0%,100%{transform:scale(1)}40%{transform:scale(1.06) rotate(-2deg)}}
+.aayu .blinkable{transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.aayu .m{display:none}
+.aayu.happy .m-happy{display:block}.aayu.laugh .m-laugh{display:block}
+.aayu.hungry .m-sad{display:block}.aayu.sleep .m-sleep{display:block}
+.aayu .eyes-open{display:block}.aayu .eyes-arc,.aayu .eyes-closed{display:none}
+.aayu.laugh .eyes-open{display:none}.aayu.laugh .eyes-arc{display:block}
+.aayu.sleep .eyes-open{display:none}.aayu.sleep .eyes-closed{display:block}.aayu.sleep .blinkable{animation:none}
+.aayu .tears{opacity:0}.aayu.hungry .tears{opacity:1}
+.aayu.hungry .tear{animation:drip 2.2s ease-in infinite}.aayu.hungry .tear.r{animation-delay:1.1s}
+@keyframes drip{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+.aayu .cheek{fill:#f6a6a0;opacity:.62}.aayu.laugh .cheek{opacity:.85}
+.aayu .bib{display:none}.aayu.with-bib .bib{display:block}
+/* food tray UI */
+.foods{position:relative;z-index:6;background:rgba(255,255,255,.78);backdrop-filter:blur(4px);border-radius:22px 22px 0 0;
+  padding:14px 12px calc(env(safe-area-inset-bottom) + 58px);box-shadow:0 -8px 24px rgba(122,80,40,.12)}
+.foods h4{margin:0 0 10px;text-align:center;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-deep);font-weight:800}
+.food-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.food-row::-webkit-scrollbar{display:none}
+.food{flex:0 0 auto;width:68px;height:80px;border-radius:16px;background:var(--cream);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:transform .12s}
+.food:active{transform:scale(.92)}
+.food .emo{font-size:30px}.food .nm{font-size:10.5px;font-weight:800;color:var(--ink-soft);text-align:center;line-height:1.1}
+.fly{position:fixed;z-index:60;font-size:34px;pointer-events:none;transition:all .55s cubic-bezier(.5,-0.2,.3,1)}
+
+/* ---------- LOVE TOAST ---------- */
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%) translateY(-30px);
+  z-index:80;background:#fff;border:1px solid var(--rose-soft);box-shadow:var(--shadow);border-radius:18px;padding:13px 20px;
+  max-width:86%;text-align:center;font-weight:800;color:var(--rose);font-size:15px;opacity:0;transition:all .4s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast .hk{font-size:18px}
+
+/* sound + music toggles */
+.tog{position:fixed;top:calc(env(safe-area-inset-top) + 12px);z-index:45;width:40px;height:40px;border-radius:50%;border:none;
+  background:rgba(255,255,255,.82);box-shadow:var(--shadow-soft);font-size:18px;cursor:pointer;backdrop-filter:blur(4px)}
+#music{right:12px}#sfx{right:60px}.tog.off{opacity:.45}
+
+/* floating hearts */
+.fheart{position:fixed;z-index:70;pointer-events:none;font-size:24px;animation:rise 1.6s ease-out forwards}
+@keyframes rise{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-150px) scale(1.3)}}
+@media (prefers-reduced-motion:reduce){.fheart,.star,.aayu,.aayu .blinkable{animation:none!important}}
+
+/* ---------- BICHROOM ---------- */
+.broom-title-bar{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:0;right:0;text-align:center;z-index:20;pointer-events:none}
+#broomScene .broom-bg{position:absolute;inset:0;transition:background 1.1s ease;z-index:0}
+#broomScene.wp1 .broom-bg{background:linear-gradient(180deg,#fde8c8 0%,#fde8c8 62%,#c89050 62%,#b07840 100%)}
+#broomScene.wp2 .broom-bg{background:linear-gradient(180deg,#1a2550 0%,#1a2550 62%,#2a3060 62%,#1a2550 100%)}
+#broomScene.wp3 .broom-bg{background:linear-gradient(180deg,#fce4ec 0%,#fce4ec 62%,#e898b4 62%,#d47898 100%)}
+.broom-stars-wrap{position:absolute;top:0;left:0;right:0;height:60%;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.1s;overflow:hidden}
+#broomScene.wp2 .broom-stars-wrap{opacity:1}
+.broom-window{position:absolute;top:7%;left:7%;width:33%;height:22%;border-radius:12px;background:linear-gradient(180deg,#c8e8ff,#e8f6ff);border:7px solid #fff;box-shadow:var(--shadow-soft);overflow:hidden;z-index:2}
+#broomScene.wp2 .broom-window{background:linear-gradient(180deg,#0c1830,#162040)}
+.broom-win-xh{position:absolute;left:50%;top:0;bottom:0;width:5px;margin-left:-2.5px;background:#fff;opacity:.8;z-index:2}
+.broom-win-xv{position:absolute;top:50%;left:0;right:0;height:5px;margin-top:-2.5px;background:#fff;opacity:.8;z-index:2}
+.broom-win-moon{position:absolute;top:12%;left:50%;transform:translateX(-50%);font-size:20px;z-index:1;opacity:0;transition:opacity 1.1s;pointer-events:none}
+#broomScene.wp2 .broom-win-moon{opacity:1}
+.broom-curtain-l,.broom-curtain-r{position:absolute;top:0;bottom:0;width:36%;z-index:3}
+.broom-curtain-l{left:0;background:linear-gradient(180deg,#ffd580,#ffb840)}
+.broom-curtain-r{right:0;background:linear-gradient(180deg,#ffd580,#ffb840)}
+#broomScene.wp2 .broom-curtain-l,#broomScene.wp2 .broom-curtain-r{background:linear-gradient(180deg,#4a3090,#3a2070)}
+#broomScene.wp3 .broom-curtain-l,#broomScene.wp3 .broom-curtain-r{background:linear-gradient(180deg,#f8a0c0,#e880a8)}
+.broom-mobile{position:absolute;top:2%;left:50%;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center}
+.broom-mobile-bar{width:84px;height:7px;border-radius:4px;background:linear-gradient(90deg,#d4a86a,#e8c490);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.broom-mob-items{display:flex;gap:20px}
+.broom-mob-col{display:flex;flex-direction:column;align-items:center}
+.broom-mob-str{width:1.5px;height:17px;background:#cba06a}
+.broom-mob-ic{font-size:18px;animation:mobsway 4s ease-in-out infinite;display:block}
+.broom-mob-col:nth-child(2) .broom-mob-ic{animation-delay:-1.4s}
+.broom-mob-col:nth-child(3) .broom-mob-ic{animation-delay:-2.8s}
+@keyframes mobsway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.broom-dim{position:absolute;inset:0;background:rgba(16,10,30,0);transition:background .9s ease;pointer-events:none;z-index:10}
+.broom-dim.on{background:rgba(16,10,30,.54)}
+.broom-crib{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);width:66%;z-index:6}
+.broom-crib-back{width:100%;display:block}
+.broom-crib-front{position:absolute;top:0;left:0;width:100%;pointer-events:none;z-index:2}
+.broom-aayu-in{position:absolute;top:8%;left:50%;transform:translateX(-50%);width:40%;z-index:1}
+.broom-aayu-in .aayu{animation:breathe 3.4s ease-in-out infinite}
+.broom-zzz{position:absolute;top:-2%;right:18%;font-size:18px;opacity:0;pointer-events:none;z-index:5}
+.broom-zzz.on{opacity:1;animation:zzzfloat 2.4s ease-in-out infinite}
+@keyframes zzzfloat{0%,100%{transform:translateY(0) scale(.9);opacity:.6}50%{transform:translateY(-9px) scale(1.1);opacity:1}}
+.broom-lamp-area{position:absolute;right:5%;bottom:15%;z-index:8;display:flex;flex-direction:column;align-items:center;gap:5px}
+.broom-lamp-btn{width:52px;height:52px;border-radius:50%;border:none;background:rgba(255,255,255,.78);box-shadow:var(--shadow-soft);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s;position:relative;overflow:visible}
+.broom-lamp-btn:active{transform:scale(.9)}
+.broom-lamp-glow{position:absolute;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,80,.74),transparent 68%);top:-20px;left:-20px;opacity:0;transition:opacity .7s;pointer-events:none}
+.broom-lamp-btn.lit .broom-lamp-glow{opacity:1;animation:lampflk 3.5s ease-in-out infinite}
+@keyframes lampflk{0%,100%{opacity:.88}50%{opacity:.56}}
+.broom-lamp-lbl{font-size:10.5px;font-weight:800;color:rgba(80,60,40,.72);text-align:center;white-space:nowrap}
+#broomScene.wp2 .broom-lamp-lbl{color:rgba(200,170,250,.9)}
+.broom-bunny-btn{position:absolute;left:5%;bottom:14%;z-index:8;width:56px;height:68px;border:none;background:none;cursor:pointer;padding:0;transition:transform .12s}
+.broom-bunny-btn:active{transform:scale(.88) rotate(-4deg)}
+.broom-wps-row{position:absolute;bottom:3%;right:3%;z-index:12;display:flex;gap:7px;background:rgba(255,255,255,.7);padding:6px 9px;border-radius:20px;backdrop-filter:blur(4px);box-shadow:var(--shadow-soft)}
+.broom-wps{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(0,0,0,0);cursor:pointer;transition:all .2s;padding:0}
+.broom-wps.on{border-color:#fff;box-shadow:0 0 0 2.5px var(--gold)}
+.broom-hint{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);z-index:12;font-size:12px;font-weight:800;color:rgba(80,60,40,.72);white-space:nowrap;pointer-events:none;background:rgba(255,255,255,.72);padding:5px 14px;border-radius:14px;backdrop-filter:blur(4px)}
+#broomScene.wp2 .broom-hint{color:rgba(200,180,255,.9);background:rgba(26,18,52,.58)}
+
+/* ---------- BATHROOM ---------- */
+#bathScene .bath-bg{position:absolute;inset:0;z-index:0}
+#bathScene.wp1 .bath-bg{background:repeating-linear-gradient(90deg,rgba(168,208,228,.22) 0,rgba(168,208,228,.22) 1px,transparent 1px,transparent 40px),repeating-linear-gradient(0deg,rgba(168,208,228,.22) 0,rgba(168,208,228,.22) 1px,transparent 1px,transparent 40px),linear-gradient(180deg,#e8f4fb 0%,#e8f4fb 60%,#d4c8a8 60%,#c8b898 100%)}
+#bathScene.wp2 .bath-bg{background:repeating-linear-gradient(90deg,rgba(200,168,218,.22) 0,rgba(200,168,218,.22) 1px,transparent 1px,transparent 40px),repeating-linear-gradient(0deg,rgba(200,168,218,.22) 0,rgba(200,168,218,.22) 1px,transparent 1px,transparent 40px),linear-gradient(180deg,#f4eefe 0%,#f4eefe 60%,#d4c8a8 60%,#c8b898 100%)}
+#bathScene.wp3 .bath-bg{background:repeating-linear-gradient(90deg,rgba(168,218,198,.22) 0,rgba(168,218,198,.22) 1px,transparent 1px,transparent 40px),repeating-linear-gradient(0deg,rgba(168,218,198,.22) 0,rgba(168,218,198,.22) 1px,transparent 1px,transparent 40px),linear-gradient(180deg,#eef8f4 0%,#eef8f4 60%,#d4c8a8 60%,#c8b898 100%)}
+.bath-shelf{position:absolute;top:5%;left:54%;z-index:2;display:flex;align-items:flex-end;gap:8px;padding-bottom:8px}
+.bath-shelf-bar{position:absolute;bottom:0;left:-8px;right:-8px;height:7px;border-radius:3px;background:linear-gradient(90deg,#d4a86a,#e8c490);box-shadow:0 3px 6px rgba(0,0,0,.12)}
+.bath-shelf-item{font-size:18px;position:relative;z-index:1}
+.bath-bubbles-wrap{position:absolute;inset:0;z-index:5;pointer-events:none}
+.bath-bubbles-wrap>*{pointer-events:all}
+.bath-tub-area{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:90%;z-index:4}
+.bath-tub-svg{width:100%;display:block}
+.bath-tub-front{position:absolute;top:0;left:0;width:100%;pointer-events:none;z-index:2}
+.bath-aayu-slot{position:absolute;top:5%;left:50%;transform:translateX(-50%);width:30%;z-index:1}
+.bath-aayu-slot .aayu{animation:breathe 3.4s ease-in-out infinite}
+.bath-foam-wrap{position:absolute;top:-25%;left:50%;transform:translateX(-50%);width:130%;height:90%;pointer-events:none;opacity:0;transition:opacity .5s;z-index:3}
+.bath-foam-wrap.on{opacity:1}
+.bath-foam-blob{position:absolute;background:rgba(255,255,255,.92);border-radius:50%;animation:foambob 2.2s ease-in-out infinite}
+@keyframes foambob{0%,100%{transform:translateY(0) scale(1);opacity:.88}50%{transform:translateY(-3px) scale(1.08);opacity:1}}
+.bath-bubble{position:absolute;border-radius:50%;cursor:pointer;z-index:5;background:radial-gradient(circle at 32% 32%,rgba(255,255,255,.9),rgba(210,238,255,.45) 52%,transparent 72%);border:1.5px solid rgba(180,220,255,.65)}
+@keyframes bubblfloat{0%{transform:translateY(0) scale(1);opacity:.88}80%{opacity:.6}100%{transform:translateY(-180px) scale(.38);opacity:0}}
+.bath-actions{position:relative;z-index:6;background:rgba(255,255,255,.82);backdrop-filter:blur(4px);border-radius:22px 22px 0 0;padding:14px 12px calc(env(safe-area-inset-bottom) + 60px);box-shadow:0 -8px 24px rgba(100,140,170,.14)}
+.bath-actions h4{margin:0 0 10px;text-align:center;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#5a8aaa;font-weight:800}
+.bath-act-row{display:flex;gap:10px;justify-content:center}
+.bath-act-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 0;border:none;border-radius:16px;background:var(--cream);border:1.5px solid var(--line);cursor:pointer;transition:transform .12s;flex:1}
+.bath-act-btn:active{transform:scale(.92)}
+.bath-act-btn .emo{font-size:26px}
+.bath-act-btn .nm{font-size:11px;font-weight:800;color:var(--ink-soft)}
+.bath-wps-row{position:absolute;top:3%;right:3%;z-index:7;display:flex;gap:7px;background:rgba(255,255,255,.7);padding:6px 9px;border-radius:20px;backdrop-filter:blur(4px);box-shadow:var(--shadow-soft)}
+.bath-wps{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(0,0,0,0);cursor:pointer;transition:all .2s;padding:0}
+.bath-wps.on{border-color:#fff;box-shadow:0 0 0 2.5px var(--gold)}
+.bath-head{background:linear-gradient(180deg,#cceeff,#d8f0f8)!important}
+.bath-head .room-title{color:#2a6080}
+
+/* ---------- GARDEN ---------- */
+#gardenScene .garden-bg{position:absolute;inset:0;z-index:0}
+#gardenScene.wp1 .garden-bg{background:linear-gradient(180deg,#87ceeb 0%,#b8e8ff 54%,#5cb85c 54%,#3a9a3a 100%)}
+#gardenScene.wp2 .garden-bg{background:linear-gradient(180deg,#ff9a44 0%,#ffcc88 52%,#c8a030 52%,#a08020 100%)}
+#gardenScene.wp3 .garden-bg{background:linear-gradient(180deg,#fce4ec 0%,#f8c8e0 52%,#88cc60 52%,#60aa40 100%)}
+.garden-cloud{position:absolute;background:#fff;opacity:.88;z-index:2;pointer-events:none;border-radius:50px}
+.garden-cloud::before,.garden-cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.c1{width:88px;height:26px;top:8%;left:5%;animation:clouddrift 22s ease-in-out infinite}
+.c1::before{width:48px;height:36px;top:-20px;left:14px}
+.c1::after{width:34px;height:28px;top:-14px;right:12px}
+.c2{width:66px;height:20px;top:17%;left:54%;animation:clouddrift 30s ease-in-out infinite reverse}
+.c2::before{width:36px;height:26px;top:-14px;left:10px}
+.c2::after{width:26px;height:20px;top:-11px;right:8px}
+@keyframes clouddrift{0%,100%{transform:translateX(0)}50%{transform:translateX(15px)}}
+#gardenScene.wp2 .garden-cloud,#gardenScene.wp2 .garden-cloud::before,#gardenScene.wp2 .garden-cloud::after{background:#ffc880}
+#gardenScene.wp3 .garden-cloud,#gardenScene.wp3 .garden-cloud::before,#gardenScene.wp3 .garden-cloud::after{background:#ffe0f0}
+.garden-tree{position:absolute;left:4%;bottom:45%;z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.garden-tree-top{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#7cd048,#4a9e30)}
+.garden-tree-trunk{width:14px;height:42px;background:linear-gradient(180deg,#8b5e3c,#6a4020);border-radius:3px 3px 0 0;margin-top:-10px}
+#gardenScene.wp2 .garden-tree-top{background:radial-gradient(circle at 38% 34%,#e8a040,#b87020)}
+#gardenScene.wp3 .garden-tree-top{background:radial-gradient(circle at 38% 34%,#88ee60,#58c038)}
+.garden-flower{position:absolute;font-size:18px;z-index:3;pointer-events:none;animation:flowersway 3.5s ease-in-out infinite}
+@keyframes flowersway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.garden-speech{position:absolute;top:13%;left:50%;transform:translateX(-50%);z-index:9;background:#fff;border-radius:18px;padding:10px 18px;font-weight:800;font-size:14px;color:var(--ink);box-shadow:var(--shadow);border:2px solid var(--rose-soft);white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;max-width:86%}
+.garden-speech::after{content:"";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);width:0;height:0;border:6px solid transparent;border-top-color:#fff;border-bottom:none}
+.garden-speech.show{opacity:1}
+.garden-aayu-wrap{position:absolute;bottom:44%;left:50%;transform:translateX(-50%);width:34%;z-index:5}
+.garden-aayu-wrap .aayu{animation:breathe 3.4s ease-in-out infinite}
+.garden-listen{position:absolute;top:-6px;right:-16px;font-size:16px;opacity:0;pointer-events:none;z-index:6}
+.garden-listen.on{opacity:1;animation:listenwave 1s ease-in-out infinite}
+@keyframes listenwave{0%,100%{transform:scale(1) rotate(-5deg)}50%{transform:scale(1.3) rotate(5deg)}}
+.garden-toy{position:absolute;border:none;background:none;cursor:pointer;padding:0;z-index:6;transition:transform .12s}
+.garden-toy:active{transform:scale(.86)!important}
+.ball-toy{left:10%;bottom:48%;width:54px;height:54px}
+.pinwheel-toy{right:8%;bottom:48%;width:44px;height:64px}
+.butterfly-toy{left:66%;bottom:62%;font-size:30px;background:none;border:none;cursor:pointer;z-index:6;pointer-events:all;animation:butterflyfloat 4s ease-in-out infinite}
+@keyframes butterflyfloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+@keyframes ballbounce{0%,100%{transform:translateY(0) scale(1)}42%{transform:translateY(-24px) scale(1.06)}}
+.ball-toy.bouncing{animation:ballbounce .55s ease 3}
+.pwheel-blades{transform-box:fill-box;transform-origin:center}
+.pinwheel-toy.spinning .pwheel-blades{animation:pinspin .48s linear 5}
+@keyframes pinspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.garden-talk-btn{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);z-index:9;border:none;background:linear-gradient(135deg,#f6b4c3,#e7a13a);color:#fff;border-radius:22px;padding:15px 28px;font-family:'Nunito';font-weight:900;font-size:15px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s;white-space:nowrap}
+.garden-talk-btn:active{transform:translateX(-50%) scale(.95)}
+.garden-talk-btn.listening{background:linear-gradient(135deg,#5cb8b2,#3a9898);animation:talkpulse 1s ease-in-out infinite}
+@keyframes talkpulse{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 8px rgba(92,184,178,.28),var(--shadow)}}
+.garden-wps-row{position:absolute;top:3%;right:3%;z-index:9;display:flex;gap:7px;background:rgba(255,255,255,.7);padding:6px 9px;border-radius:20px;backdrop-filter:blur(4px);box-shadow:var(--shadow-soft)}
+.garden-wps{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(0,0,0,0);cursor:pointer;transition:all .2s;padding:0}
+.garden-wps.on{border-color:#fff;box-shadow:0 0 0 2.5px var(--gold)}
+.garden-title-bar{position:absolute;top:calc(env(safe-area-inset-top)+10px);left:14px;z-index:9;pointer-events:none}
+.garden-title-bar .room-title{color:#fff;text-shadow:0 2px 10px rgba(0,80,0,.35)}
+
+/* ---------- WARDROBE ---------- */
+#wdScene{display:flex;flex-direction:column;height:100%;position:relative}
+#wdScene.wp1{background:linear-gradient(160deg,#fce4ec 0%,#fff9f0 55%,#f3e8d8 100%)}
+#wdScene.wp2{background:linear-gradient(160deg,#e3f2fd 0%,#e8f5e9 55%,#fff8e1 100%)}
+#wdScene.wp3{background:linear-gradient(160deg,#ede7f6 0%,#fce4ec 55%,#e8f5e9 100%)}
+.wd-stage{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top)+46px);padding-bottom:4px}
+.wd-aayu-frame{position:relative;width:min(160px,40vw)}
+.wd-aayu-frame::after{content:'';display:block;padding-bottom:125%}
+.wd-inner-box{position:absolute;inset:0}
+.wd-back-svg,.wd-front-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wd-back-svg{z-index:1}
+.wd-base{position:absolute;inset:0;z-index:2}
+.wd-base .aayu{width:100%;height:100%;display:block;overflow:visible}
+.wd-front-svg{z-index:3;overflow:visible}
+.wd-name-tag{margin-top:8px;background:rgba(255,255,255,.9);border-radius:16px;padding:5px 14px;font-weight:800;font-size:12.5px;text-align:center;max-width:92%;box-shadow:var(--shadow-soft);border:1.5px solid var(--line);color:var(--ink);line-height:1.3}
+.wd-name-tag.special{border-color:var(--gold);color:#a07010}
+.wd-selectors{flex:1;overflow-y:auto;padding:6px 10px 56px;display:flex;flex-direction:column;gap:7px;min-height:0}
+.wd-section-label{font-size:10.5px;font-weight:800;color:var(--ink);opacity:.5;text-transform:uppercase;letter-spacing:.08em}
+.wd-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+.wd-row::-webkit-scrollbar{display:none}
+.wd-chip{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card);border:2.5px solid transparent;border-radius:14px;padding:6px 8px;cursor:pointer;min-width:54px;max-width:68px;transition:all .15s;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.wd-chip:active{transform:scale(.92)}
+.wd-chip.on{border-color:var(--gold);background:#fff9ee;box-shadow:0 0 0 3px rgba(231,161,58,.18)}
+.wd-chip.special-chip.on{border-color:#e8a020;background:#fff8e0;box-shadow:0 0 0 3px rgba(255,193,7,.22)}
+.wd-chip .emo{font-size:22px;line-height:1}
+.wd-chip .nm{font-size:10px;font-weight:700;color:var(--ink);opacity:.7;text-align:center;line-height:1.2;word-break:break-word}
+.wd-chip .nm.special{color:var(--gold);opacity:1}
+.wd-wps-row{position:absolute;top:3%;right:3%;z-index:9;display:flex;gap:7px;background:rgba(255,255,255,.7);padding:6px 9px;border-radius:20px;backdrop-filter:blur(4px);box-shadow:var(--shadow-soft)}
+.wd-wps{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(0,0,0,0);cursor:pointer;transition:all .2s;padding:0}
+.wd-wps.on{border-color:#fff;box-shadow:0 0 0 2.5px var(--gold)}
+.wd-title-bar{position:absolute;top:calc(env(safe-area-inset-top)+10px);left:14px;z-index:9;pointer-events:none}
+
+/* ---------- GAME ROOM ---------- */
+#grScene{display:flex;flex-direction:column;height:100%;position:relative;overflow:hidden}
+#grScene.wp1{background:linear-gradient(180deg,#1a237e 0%,#283593 45%,#3949ab 100%)}
+#grScene.wp2{background:linear-gradient(180deg,#4a148c 0%,#6a1b9a 45%,#8e24aa 100%)}
+#grScene.wp3{background:linear-gradient(180deg,#1b5e20 0%,#2e7d32 45%,#388e3c 100%)}
+#grScene::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 14%,rgba(255,255,255,.55) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 78% 8%,rgba(255,255,255,.45) 0%,transparent 100%),radial-gradient(1px 1px at 44% 38%,rgba(255,255,255,.35) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 8% 62%,rgba(255,255,255,.45) 0%,transparent 100%),radial-gradient(1px 1px at 66% 72%,rgba(255,255,255,.35) 0%,transparent 100%),radial-gradient(1px 1px at 30% 80%,rgba(255,255,255,.3) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 90% 48%,rgba(255,255,255,.4) 0%,transparent 100%);pointer-events:none;z-index:0}
+.gr-header{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top)+10px) 14px 8px;position:relative;z-index:2;flex-shrink:0}
+.gr-header .room-title{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.45);margin:0}
+.gr-coins-badge{background:rgba(255,255,255,.18);backdrop-filter:blur(8px);border:1.5px solid rgba(255,255,255,.35);border-radius:20px;padding:6px 14px;color:#fff;font-weight:900;font-size:15px;min-width:64px;text-align:center;letter-spacing:.02em}
+.gr-screen{flex:1;display:flex;flex-direction:column;position:relative;z-index:1;min-height:0}
+.gr-screen.hidden{display:none!important}
+/* select screen */
+.gr-select-area{display:flex;flex-direction:column;gap:14px;padding:10px 16px 24px;justify-content:center;flex:1}
+.gr-game-card{background:rgba(255,255,255,.14);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.25);border-radius:22px;padding:18px 20px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:transform .14s;-webkit-tap-highlight-color:transparent}
+.gr-game-card:active{transform:scale(.96)}
+.gr-card-icon{font-size:44px;flex-shrink:0;line-height:1}
+.gr-card-info{flex:1}
+.gr-card-name{font-size:18px;font-weight:900;color:#fff;margin-bottom:4px}
+.gr-card-desc{font-size:13px;color:rgba(255,255,255,.75);font-weight:600}
+/* game bar at top of active games */
+.gr-game-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 6px;background:rgba(0,0,0,.2);backdrop-filter:blur(4px);flex-shrink:0}
+.gr-back-btn{background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.35);border-radius:14px;color:#fff;font-weight:800;font-size:14px;padding:8px 14px;cursor:pointer;font-family:'Nunito';-webkit-tap-highlight-color:transparent}
+.gr-game-stat{color:#fff;font-weight:900;font-size:15px}
+/* ---- STARS game ---- */
+.gr-star-area{flex:1;position:relative;overflow:hidden}
+.gr-star{position:absolute;top:-64px;font-size:42px;cursor:pointer;user-select:none;-webkit-user-select:none;animation:grfall linear forwards;z-index:2;padding:6px;line-height:1;-webkit-tap-highlight-color:transparent}
+.gr-star.caught{animation:grcatch .3s ease forwards!important;pointer-events:none}
+@keyframes grfall{0%{transform:translateY(0) rotate(0deg);opacity:1}85%{opacity:1}100%{transform:translateY(110vh) rotate(200deg);opacity:0}}
+@keyframes grcatch{0%{transform:scale(1)}45%{transform:scale(1.9)}100%{transform:scale(0) rotate(60deg);opacity:0}}
+/* stars-done screen */
+.gr-done-area{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:14px;padding:20px}
+.gr-done-score{font-size:64px;font-weight:900;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.4);line-height:1}
+.gr-done-label{font-size:17px;color:rgba(255,255,255,.85);font-weight:700;text-align:center;line-height:1.4}
+.gr-done-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.gr-action-btn{background:linear-gradient(135deg,#ffb300,#e65100);border:none;border-radius:22px;color:#fff;font-weight:900;font-size:16px;padding:14px 28px;cursor:pointer;font-family:'Nunito';box-shadow:0 4px 20px rgba(0,0,0,.3);transition:transform .12s;-webkit-tap-highlight-color:transparent}
+.gr-action-btn:active{transform:scale(.95)}
+.gr-action-btn.sec{background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.4)}
+/* ---- PEEKABOO game ---- */
+.gr-pb-area{flex:1;padding:6px 10px 10px;display:flex;flex-direction:column;min-height:0}
+.gr-pb-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;flex:1}
+.pb-spot{position:relative;border-radius:20px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.12);border:2.5px solid rgba(255,255,255,.18);display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent;transition:border-color .2s}
+.pb-spot.active{border-color:rgba(255,255,255,.55);animation:pbglow 1.4s ease-in-out infinite}
+@keyframes pbglow{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 5px rgba(255,220,100,.28),0 0 18px rgba(255,220,100,.18)}}
+.pb-spot.shake{animation:pbshake .45s ease}
+@keyframes pbshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.pb-obj-wrap{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;z-index:2;pointer-events:none;padding-bottom:6px}
+.pb-obj-emoji{font-size:58px;line-height:1;transition:transform .35s ease,opacity .35s ease;display:block}
+.pb-spot.revealed .pb-obj-emoji{transform:translateY(-18px);opacity:0}
+.pb-aayu-wrap{position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(70%);width:66px;z-index:1;transition:transform .38s cubic-bezier(.4,0,.2,1)}
+.pb-spot.active .pb-aayu-wrap{transform:translateX(-50%) translateY(36%)}
+.pb-spot.revealed .pb-aayu-wrap{transform:translateX(-50%) translateY(0)}
+.pb-aayu-wrap .aayu{width:100%;height:auto;display:block;overflow:visible}
+/* wallpaper / title */
+.gr-wps-row{position:absolute;top:calc(env(safe-area-inset-top)+10px);right:14px;z-index:9;display:flex;gap:7px;background:rgba(255,255,255,.15);padding:6px 9px;border-radius:20px;backdrop-filter:blur(4px)}
+.gr-wps{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(0,0,0,0);cursor:pointer;transition:all .2s;padding:0}
+.gr-wps.on{border-color:#fff;box-shadow:0 0 0 2.5px rgba(255,255,255,.55)}
+/* --- Memory card (Change 1) --- */
+.mem-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mem-card-header .eyebrow{margin:0}
+.mem-add-btn{background:transparent;border:1.5px solid var(--gold);color:var(--gold);font-weight:800;font-size:13px;padding:5px 13px;border-radius:12px;cursor:pointer;font-family:'Nunito',sans-serif;transition:background .15s;-webkit-tap-highlight-color:transparent}
+.mem-add-btn:active{background:rgba(231,161,58,.12)}
+.mem-empty{text-align:center;padding:14px 0 4px;cursor:pointer}
+.mem-empty-ic{font-size:42px;display:block;margin-bottom:8px;line-height:1}
+.mem-empty-txt{color:#b09080;font-weight:700;font-size:15px;line-height:1.5;display:block}
+.mem-img-wrap{position:relative;display:block}
+.mem-del-btn{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.42);border:none;color:#fff;border-radius:50%;width:30px;height:30px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;-webkit-tap-highlight-color:transparent}
+/* Memory modal */
+.mem-modal{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.mem-modal.hidden{display:none}
+.mem-modal-card{background:var(--card);border-radius:28px 28px 0 0;padding:22px 20px 36px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 -8px 40px rgba(0,0,0,.18)}
+.mem-modal-title{font-size:17px;font-weight:900;color:var(--ink);margin:0 0 16px}
+.mem-pick-btn{width:100%;background:linear-gradient(135deg,#fff5ee,#fce8ee);border:2px dashed #e8b0be;border-radius:16px;padding:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;color:var(--ink);box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.mem-pick-btn .mem-pick-ic{font-size:36px;line-height:1}
+.mem-pick-btn.hidden{display:none}
+.mem-preview-img{width:100%;height:190px;object-fit:cover;border-radius:14px;display:block}
+.mem-preview-img.hidden{display:none}
+.mem-caption-in{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-family:'Nunito',sans-serif;font-size:16px;color:var(--ink);background:var(--cream);resize:none;box-sizing:border-box;margin-top:12px;display:block}
+.mem-caption-in:focus{outline:none;border-color:var(--gold)}
+.mem-modal-btns{display:flex;gap:10px;margin-top:14px}
+.mem-save-btn{flex:1;background:linear-gradient(135deg,#f6b4c3,#e7a13a);border:none;border-radius:16px;color:#fff;font-weight:900;font-size:16px;padding:14px;cursor:pointer;font-family:'Nunito',sans-serif}
+.mem-cancel-btn{flex:0 0 90px;background:var(--cream);border:1.5px solid var(--line);border-radius:16px;color:var(--ink);font-weight:700;font-size:15px;padding:14px;cursor:pointer;font-family:'Nunito',sans-serif}
+</style>
+</head>
+<body>
+
+<button class="tog" id="sfx" title="Sounds">🔊</button>
+<button class="tog off" id="music" title="Music">🎵</button>
+<div id="toast"><span class="hk">💛</span> <span id="toastText"></span></div>
+
+<div id="deck">
+  <button class="nav prev" id="navPrev" aria-label="Previous room">‹</button>
+  <button class="nav next" id="navNext" aria-label="Next room">›</button>
+
+  <div id="panels">
+
+    <!-- ============ PANEL 0: MUMMA'S CORNER (home) ============ -->
+    <section class="panel" id="pHome">
+      <header class="sky" id="sky">
+        <div class="sun"></div><div class="stars" id="stars"></div>
+        <div class="sky-inner">
+          <h1 class="greeting" id="greeting">Good morning, Mumma 💛</h1>
+          <p class="today" id="today">—</p>
+          <p class="sub"><span id="wx">…</span></p>
+        </div>
+      </header>
+      <main class="stack">
+        <section class="card note">
+          <div class="heart-tap" id="heartTap"></div>
+          <p class="eyebrow"><span class="dot"></span> A note for you today</p>
+          <p class="body" id="loveNote">…</p>
+          <p class="sign" id="loveSign">—</p>
+        </section>
+        <button class="go-aayu" id="goAayu">Go play with Aayu →</button>
+        <section class="reach">
+          <a class="btn call" id="callBtn" href="#"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1l-2.2 2.2z"/></svg> Call me</a>
+          <a class="btn wa" id="waBtn" href="#"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.6 4.7-1.2A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1-1.4-1-2.6s.6-1.8.9-2.1c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6c-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2 .9.6 1.4.8 1.7.9.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.1.1.6-.1 1z"/></svg> WhatsApp</a>
+        </section>
+        <section class="card">
+          <p class="eyebrow"><span class="dot"></span> Today's gentle reminders</p>
+          <div class="rem-list" id="remList"></div>
+          <div class="add-row"><input id="remText" placeholder="Add something…" /><div class="r2"><input id="remTime" type="time" /><button id="remAdd" aria-label="Add">+</button></div></div>
+        </section>
+        <section class="card" id="memCard">
+          <div class="mem-card-header">
+            <p class="eyebrow" style="margin:0"><span class="dot"></span> A memory for today</p>
+            <button class="mem-add-btn" onclick="openMemModal()">＋ Add</button>
+          </div>
+          <div id="memHolder"></div>
+          <p class="mem-cap" id="memCap"></p>
+        </section>
+        <section class="card">
+          <p class="eyebrow"><span class="dot"></span> A thought to carry</p>
+          <p class="thought" id="thought">…</p>
+        </section>
+        <p class="foot">Made with <span class="h">&#10084;</span> by your son · for the best Mumma in the world</p>
+      </main>
+    </section>
+
+    <!-- ============ PANEL 1: KITCHEN ============ -->
+    <section class="panel" id="pKitchen">
+      <div class="room">
+        <div class="room-head">
+          <h2 class="room-title">Aayu's Kitchen</h2>
+          <div class="meter"><span class="ic" id="meterIc">🍼</span><div class="bar"><div class="fill" id="fullFill"></div></div></div>
+        </div>
+        <div class="scene">
+          <div class="kitchen-bg">
+            <div class="ksun"></div>
+            <div class="kwindow"></div>
+            <div class="kshelf"></div>
+            <span class="counter-jar" style="left:12%">🫙</span>
+            <span class="counter-jar" style="right:12%">🍯</span>
+          </div>
+          <div class="chair" id="chair">
+            <svg class="furniture" viewBox="0 0 230 300">
+              <rect x="36" y="120" width="14" height="170" rx="6" fill="#caa06a"/>
+              <rect x="180" y="120" width="14" height="170" rx="6" fill="#caa06a"/>
+              <rect x="30" y="280" width="26" height="14" rx="6" fill="#b98a52"/>
+              <rect x="174" y="280" width="26" height="14" rx="6" fill="#b98a52"/>
+              <rect x="40" y="150" width="150" height="120" rx="22" fill="#e8c79a"/>
+              <rect x="52" y="162" width="126" height="96" rx="16" fill="#f6dcb0"/>
+            </svg>
+            <div class="aayu-slot" id="aayuSlot"></div>
+            <div class="tray"></div>
+          </div>
+        </div>
+        <div class="foods">
+          <h4>Tap a food to feed Aayu</h4>
+          <div class="food-row" id="foodRow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 2: BICHROOM ============ -->
+    <section class="panel" id="pBichroom">
+      <div class="room">
+        <div class="scene" id="broomScene">
+          <!-- background -->
+          <div class="broom-bg" id="broomBg"></div>
+          <!-- night stars -->
+          <div class="broom-stars-wrap" id="broomStarsWrap"></div>
+          <!-- window -->
+          <div class="broom-window">
+            <div class="broom-win-xh"></div>
+            <div class="broom-win-xv"></div>
+            <div class="broom-win-moon">🌙</div>
+            <div class="broom-curtain-l"></div>
+            <div class="broom-curtain-r"></div>
+          </div>
+          <!-- hanging mobile -->
+          <div class="broom-mobile">
+            <div class="broom-mobile-bar"></div>
+            <div class="broom-mob-items">
+              <div class="broom-mob-col"><div class="broom-mob-str"></div><span class="broom-mob-ic">⭐</span></div>
+              <div class="broom-mob-col"><div class="broom-mob-str"></div><span class="broom-mob-ic">🌙</span></div>
+              <div class="broom-mob-col"><div class="broom-mob-str"></div><span class="broom-mob-ic">⭐</span></div>
+            </div>
+          </div>
+          <!-- crib -->
+          <div class="broom-crib" id="broomCrib">
+            <svg class="broom-crib-back" viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="26" y="172" width="208" height="42" rx="10" fill="#fef8f0" stroke="#e8c8a8" stroke-width="2"/>
+              <path d="M26 196 Q130 188 234 196 L234 214 Q130 217 26 214 Z" fill="#ffd8e4"/>
+              <ellipse cx="130" cy="178" rx="52" ry="12" fill="#fff" stroke="#f0dce8" stroke-width="1.5"/>
+              <rect x="44" y="28" width="11" height="170" rx="5.5" fill="#e0b878"/>
+              <rect x="74" y="28" width="11" height="170" rx="5.5" fill="#e0b878"/>
+              <rect x="175" y="28" width="11" height="170" rx="5.5" fill="#e0b878"/>
+              <rect x="205" y="28" width="11" height="170" rx="5.5" fill="#e0b878"/>
+              <rect x="8" y="0" width="17" height="220" rx="8.5" fill="#d4a86a"/>
+              <rect x="235" y="0" width="17" height="220" rx="8.5" fill="#d4a86a"/>
+              <ellipse cx="16.5" cy="10" rx="13" ry="11" fill="#e8c490"/>
+              <ellipse cx="243.5" cy="10" rx="13" ry="11" fill="#e8c490"/>
+              <rect x="8" y="18" width="244" height="13" rx="6.5" fill="#e8c490"/>
+              <rect x="8" y="200" width="244" height="13" rx="6.5" fill="#e8c490"/>
+              <path d="M130 23 C130 20 126.5 17 123.5 20 C120 23 122 27 130 32 C138 27 140 23 136.5 20 C133.5 17 130 20 130 23 Z" fill="#f8b4cc" opacity=".85"/>
+            </svg>
+            <div class="broom-aayu-in" id="broomAayuSlot"></div>
+            <div class="broom-zzz" id="broomZzz">💤</div>
+            <svg class="broom-crib-front" viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="116" width="244" height="13" rx="6.5" fill="#d4a050"/>
+            </svg>
+          </div>
+          <!-- dim overlay (sleep) -->
+          <div class="broom-dim" id="broomDim"></div>
+          <!-- bedside lamp -->
+          <div class="broom-lamp-area">
+            <button class="broom-lamp-btn lit" id="broomLampBtn" aria-label="Lamp">
+              <div class="broom-lamp-glow"></div>
+              <svg viewBox="0 0 50 72" width="28" height="40">
+                <path d="M11 27 L39 27 L30 8 L20 8 Z" fill="#ffd580" stroke="#e8b840" stroke-width="1.5"/>
+                <circle cx="25" cy="8" r="3.5" fill="#d4a040"/>
+                <rect x="23" y="27" width="4" height="34" rx="2" fill="#c8982a"/>
+                <ellipse cx="25" cy="62" rx="14" ry="5.5" fill="#c8982a"/>
+                <ellipse cx="25" cy="60" rx="12" ry="4" fill="#d8ac3a"/>
+              </svg>
+            </button>
+            <span class="broom-lamp-lbl" id="broomLampLbl">tuck in</span>
+          </div>
+          <!-- bunny toy -->
+          <button class="broom-bunny-btn" id="broomBunnyBtn" aria-label="Bunny">
+            <svg viewBox="0 0 60 80" width="56" height="70" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="20" cy="18" rx="9" ry="21" fill="#f2f0ee" stroke="#e0dcd8" stroke-width="1.5"/>
+              <ellipse cx="40" cy="18" rx="9" ry="21" fill="#f2f0ee" stroke="#e0dcd8" stroke-width="1.5"/>
+              <ellipse cx="20" cy="18" rx="5.5" ry="16" fill="#fcc0cb"/>
+              <ellipse cx="40" cy="18" rx="5.5" ry="16" fill="#fcc0cb"/>
+              <ellipse cx="30" cy="60" rx="22" ry="22" fill="#f2f0ee" stroke="#e0dcd8" stroke-width="1.5"/>
+              <circle cx="30" cy="38" r="20" fill="#f2f0ee" stroke="#e0dcd8" stroke-width="1.5"/>
+              <circle cx="23" cy="35" r="3.2" fill="#ffa0b4"/>
+              <circle cx="37" cy="35" r="3.2" fill="#ffa0b4"/>
+              <circle cx="23" cy="34" r="1.6" fill="#3a2a26"/>
+              <circle cx="37" cy="34" r="1.6" fill="#3a2a26"/>
+              <circle cx="24" cy="33" r=".7" fill="#fff" opacity=".8"/>
+              <circle cx="38" cy="33" r=".7" fill="#fff" opacity=".8"/>
+              <ellipse cx="30" cy="41" rx="3.2" ry="2.6" fill="#ffa0b4"/>
+              <path d="M26 45 Q30 49.5 34 45" stroke="#c8709c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <ellipse cx="30" cy="62" rx="12" ry="10" fill="#fff" opacity=".55"/>
+              <circle cx="50" cy="62" r="6" fill="#f2f0ee" stroke="#e0dcd8" stroke-width="1.5"/>
+            </svg>
+          </button>
+          <!-- wallpaper switcher -->
+          <div class="broom-wps-row">
+            <button class="broom-wps on" data-wp="1" style="background:#fde8c8" aria-label="Warm wallpaper"></button>
+            <button class="broom-wps" data-wp="2" style="background:#1a2550" aria-label="Night wallpaper"></button>
+            <button class="broom-wps" data-wp="3" style="background:#fce4ec" aria-label="Pink wallpaper"></button>
+          </div>
+          <!-- hint -->
+          <div class="broom-hint" id="broomHint">Tap the lamp to tuck Aayu in 🕯️</div>
+          <!-- room title overlay -->
+          <div class="broom-title-bar">
+            <h2 class="room-title">Bichroom ✨</h2>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 3: BATHROOM ============ -->
+    <section class="panel" id="pBathroom">
+      <div class="room">
+        <div class="room-head bath-head">
+          <h2 class="room-title">Bath Time 🛁</h2>
+        </div>
+        <div class="scene" id="bathScene">
+          <div class="bath-bg"></div>
+          <!-- decorative shelf -->
+          <div class="bath-shelf">
+            <span class="bath-shelf-item">🪴</span>
+            <span class="bath-shelf-item">🕯️</span>
+            <span class="bath-shelf-item">🦆</span>
+            <div class="bath-shelf-bar"></div>
+          </div>
+          <!-- floating bubbles live here -->
+          <div class="bath-bubbles-wrap" id="bathBubbles"></div>
+          <!-- bathtub -->
+          <div class="bath-tub-area" id="bathTubArea">
+            <svg class="bath-tub-svg" viewBox="0 0 300 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- outer tub body -->
+              <rect x="10" y="44" width="280" height="119" rx="38" fill="#f6f4fc" stroke="#e2dff0" stroke-width="3"/>
+              <!-- claw feet -->
+              <ellipse cx="56" cy="164" rx="14" ry="5" fill="#dddae8"/>
+              <ellipse cx="244" cy="164" rx="14" ry="5" fill="#dddae8"/>
+              <rect x="49" y="153" width="14" height="13" rx="3" fill="#d4d0e0"/>
+              <rect x="237" y="153" width="14" height="13" rx="3" fill="#d4d0e0"/>
+              <!-- water fill -->
+              <rect x="24" y="62" width="252" height="94" rx="26" fill="#b8e4f4"/>
+              <!-- water shimmer -->
+              <path d="M24 77 Q78 67 150 75 Q222 83 276 73 L276 85 Q222 95 150 87 Q78 79 24 89 Z" fill="#cef0f8" opacity=".65"/>
+              <!-- rubber duck body -->
+              <ellipse cx="62" cy="128" rx="24" ry="15" fill="#ffe066"/>
+              <!-- duck head -->
+              <circle cx="62" cy="113" r="13" fill="#ffe066"/>
+              <!-- beak -->
+              <path d="M75 113 Q82 110 82 116 Q82 121 74 119 Z" fill="#ff9800"/>
+              <!-- eye -->
+              <circle cx="67" cy="109" r="2.8" fill="#333"/>
+              <circle cx="68" cy="108" r="1" fill="#fff" opacity=".8"/>
+              <!-- wing -->
+              <path d="M48 122 Q59 116 64 124 Q57 128 48 122 Z" fill="#ffd020" opacity=".8"/>
+              <!-- toy boat hull -->
+              <path d="M220 137 L264 137 L258 124 L226 124 Z" fill="#ff7070" stroke="#e05050" stroke-width="1.5" stroke-linejoin="round"/>
+              <!-- mast -->
+              <rect x="239" y="109" width="3" height="17" rx="1.5" fill="#a06020"/>
+              <!-- sail -->
+              <path d="M242 110 L242 124 L255 117 Z" fill="#fff9d0" stroke="#e8d060" stroke-width="1"/>
+              <!-- faucet -->
+              <path d="M134 50 L166 50 L164 58 L136 58 Z" fill="#dddae8"/>
+              <rect x="146" y="43" width="8" height="10" rx="4" fill="#d0cce0"/>
+              <ellipse cx="150" cy="43" rx="6" ry="3.5" fill="#c8c4d8"/>
+            </svg>
+            <!-- Aayu sits in the tub -->
+            <div class="bath-aayu-slot" id="bathAayuSlot">
+              <div class="bath-foam-wrap" id="bathFoamWrap"></div>
+            </div>
+            <!-- tub front rim in front of Aayu -->
+            <svg class="bath-tub-front" viewBox="0 0 300 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22 85 Q150 76 278 85 Q270 97 150 92 Q30 97 22 85 Z" fill="#dddaf0" opacity=".88"/>
+            </svg>
+          </div>
+          <!-- wallpaper switcher -->
+          <div class="bath-wps-row">
+            <button class="bath-wps on" data-wp="1" style="background:#b8e4f4" aria-label="Blue"></button>
+            <button class="bath-wps" data-wp="2" style="background:#d8c0f0" aria-label="Lavender"></button>
+            <button class="bath-wps" data-wp="3" style="background:#b8e8d0" aria-label="Mint"></button>
+          </div>
+        </div>
+        <!-- bath action buttons -->
+        <div class="bath-actions">
+          <h4>Bath time for Aayu 🫧</h4>
+          <div class="bath-act-row">
+            <button class="bath-act-btn" id="bathSoapBtn">
+              <span class="emo">🧼</span><span class="nm">Soap</span>
+            </button>
+            <button class="bath-act-btn" id="bathShampooBtn">
+              <span class="emo">🧴</span><span class="nm">Shampoo</span>
+            </button>
+            <button class="bath-act-btn" id="bathTowelBtn">
+              <svg viewBox="0 0 44 32" width="28" height="20" fill="none">
+                <rect x="2" y="2" width="40" height="28" rx="6" fill="#ffd8e4" stroke="#f0b0c8" stroke-width="2"/>
+                <line x1="8" y1="10" x2="36" y2="10" stroke="#f8c0d4" stroke-width="2" stroke-linecap="round"/>
+                <line x1="8" y1="17" x2="36" y2="17" stroke="#f8c0d4" stroke-width="2" stroke-linecap="round"/>
+                <line x1="8" y1="24" x2="36" y2="24" stroke="#f8c0d4" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span class="nm">Dry off</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 4: GARDEN ============ -->
+    <section class="panel" id="pGarden">
+      <div class="room">
+        <div class="scene" id="gardenScene" style="overflow:hidden;position:relative;height:100%">
+          <div class="garden-bg"></div>
+
+          <!-- clouds -->
+          <div class="garden-cloud c1"></div>
+          <div class="garden-cloud c2"></div>
+
+          <!-- tree -->
+          <div class="garden-tree">
+            <div class="garden-tree-top"></div>
+            <div class="garden-tree-trunk"></div>
+          </div>
+
+          <!-- flowers -->
+          <span class="garden-flower" style="left:22%;bottom:44%;animation-delay:.3s">🌸</span>
+          <span class="garden-flower" style="left:74%;bottom:44%;animation-delay:.9s">🌼</span>
+          <span class="garden-flower" style="left:42%;bottom:43%;animation-delay:1.6s">🌺</span>
+          <span class="garden-flower" style="left:86%;bottom:44%;animation-delay:.5s">🌻</span>
+
+          <!-- speech bubble -->
+          <div class="garden-speech" id="gardenSpeech">…</div>
+
+          <!-- Aayu in garden -->
+          <div class="garden-aayu-wrap">
+            <div id="gardenAayuSlot"></div>
+            <div class="garden-listen" id="gardenListen">👂</div>
+          </div>
+
+          <!-- toys -->
+          <!-- ball -->
+          <button class="garden-toy ball-toy" id="gardenBall" aria-label="Bounce ball" onclick="gardenTapToy('ball')">
+            <svg viewBox="0 0 54 54" width="54" height="54">
+              <circle cx="27" cy="27" r="24" fill="#f95e5e" stroke="#c83333" stroke-width="2"/>
+              <path d="M12 18 Q27 10 42 18" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <path d="M12 36 Q27 44 42 36" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <path d="M27 3 Q20 27 27 51" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <!-- pinwheel -->
+          <button class="garden-toy pinwheel-toy" id="gardenPinwheel" aria-label="Spin pinwheel" onclick="gardenTapToy('pinwheel')">
+            <svg viewBox="0 0 44 64" width="44" height="64">
+              <rect x="20" y="22" width="4" height="42" rx="2" fill="#a0785a"/>
+              <g class="pwheel-blades" id="pWheelBlades" style="transform-origin:22px 22px">
+                <path d="M22 22 Q34 10 22 2 Q10 10 22 22Z" fill="#f06"/>
+                <path d="M22 22 Q34 34 42 22 Q34 10 22 22Z" fill="#f9a"/>
+                <path d="M22 22 Q10 34 22 42 Q34 34 22 22Z" fill="#06f"/>
+                <path d="M22 22 Q10 10 2 22 Q10 34 22 22Z" fill="#fa0"/>
+              </g>
+            </svg>
+          </button>
+
+          <!-- butterfly -->
+          <button class="butterfly-toy" id="gardenButterfly" aria-label="Catch butterfly" onclick="gardenTapToy('butterfly')">🦋</button>
+
+          <!-- talk button -->
+          <button class="garden-talk-btn" id="gardenTalkBtn" onclick="gardenTalkToAayu()">🗣️ Talk to Aayu</button>
+
+          <!-- wallpaper switcher -->
+          <div class="garden-wps-row">
+            <button class="garden-wps on" id="gwp1" style="background:#87ceeb" onclick="setGardenWp(1)" aria-label="Day sky"></button>
+            <button class="garden-wps"    id="gwp2" style="background:#ff9a44" onclick="setGardenWp(2)" aria-label="Sunset"></button>
+            <button class="garden-wps"    id="gwp3" style="background:#fce4ec" onclick="setGardenWp(3)" aria-label="Blossom"></button>
+          </div>
+
+          <!-- title -->
+          <div class="garden-title-bar">
+            <h2 class="room-title">Garden 🌿</h2>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 5: WARDROBE ============ -->
+    <section class="panel" id="pWardrobe">
+      <div class="room">
+        <div id="wdScene" class="wp1">
+
+          <!-- Aayu display stage -->
+          <div class="wd-stage">
+            <div class="wd-aayu-frame">
+              <div class="wd-inner-box">
+                <svg class="wd-back-svg" id="wdBackSvg" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"></svg>
+                <div class="wd-base" id="wdAayuBase"></div>
+                <svg class="wd-front-svg" id="wdFrontSvg" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"></svg>
+              </div>
+            </div>
+            <div class="wd-name-tag" id="wdNameTag">Cozy Onesie 👶</div>
+          </div>
+
+          <!-- Selectors -->
+          <div class="wd-selectors">
+            <div class="wd-section-label">Outfits</div>
+            <div class="wd-row" id="wdOutfitRow"></div>
+            <div class="wd-section-label">Hats</div>
+            <div class="wd-row" id="wdHatRow"></div>
+            <div class="wd-section-label">Glasses</div>
+            <div class="wd-row" id="wdGlassRow"></div>
+          </div>
+
+          <!-- Wallpaper switcher -->
+          <div class="wd-wps-row">
+            <button class="wd-wps on" id="wwp1" style="background:#f8e1e8" onclick="setWdWp(1)" aria-label="Pink"></button>
+            <button class="wd-wps"    id="wwp2" style="background:#e3f2fd" onclick="setWdWp(2)" aria-label="Blue"></button>
+            <button class="wd-wps"    id="wwp3" style="background:#ede7f6" onclick="setWdWp(3)" aria-label="Lilac"></button>
+          </div>
+
+          <!-- Title -->
+          <div class="wd-title-bar"><h2 class="room-title">Wardrobe 👗</h2></div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 6: GAME ROOM ============ -->
+    <section class="panel" id="pGameRoom">
+      <div class="room">
+        <div id="grScene" class="wp1">
+
+          <!-- Always-on header: title + coins -->
+          <div class="gr-header">
+            <h2 class="room-title">Game Room 🎮</h2>
+            <div class="gr-coins-badge" id="grCoinsBadge">🪙 0</div>
+          </div>
+
+          <!-- SCREEN: Game select -->
+          <div id="grScreenSelect" class="gr-screen">
+            <div class="gr-select-area">
+              <div class="gr-game-card" onclick="grStartStars()">
+                <div class="gr-card-icon">🌟</div>
+                <div class="gr-card-info">
+                  <div class="gr-card-name">Catch the Stars</div>
+                  <div class="gr-card-desc">Tap every falling star to earn coins! 30 seconds.</div>
+                </div>
+              </div>
+              <div class="gr-game-card" onclick="grStartPeekaboo()">
+                <div class="gr-card-icon">🙈</div>
+                <div class="gr-card-info">
+                  <div class="gr-card-name">Peekaboo!</div>
+                  <div class="gr-card-desc">Find where Aayu is hiding and tap him!</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCREEN: Stars active -->
+          <div id="grScreenStars" class="gr-screen hidden">
+            <div class="gr-game-bar">
+              <button class="gr-back-btn" onclick="grEndStars(true)">← Back</button>
+              <span class="gr-game-stat" id="grStarTimerEl">⏱️ 30s</span>
+              <span class="gr-game-stat" id="grStarScoreEl">⭐ 0</span>
+            </div>
+            <div id="grStarArea" class="gr-star-area"></div>
+          </div>
+
+          <!-- SCREEN: Stars done -->
+          <div id="grScreenStarsDone" class="gr-screen hidden">
+            <div class="gr-done-area">
+              <div class="gr-done-score" id="grStarFinal">0</div>
+              <div class="gr-done-label" id="grStarMsg">stars caught! ⭐</div>
+              <div class="gr-done-btns">
+                <button class="gr-action-btn" onclick="grStartStars()">Play Again 🌟</button>
+                <button class="gr-action-btn sec" onclick="grShowSelect()">← Games</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCREEN: Peekaboo -->
+          <div id="grScreenPeekaboo" class="gr-screen hidden">
+            <div class="gr-game-bar">
+              <button class="gr-back-btn" onclick="grShowSelect()">← Back</button>
+              <span class="gr-game-stat">Find Aayu! 🙈</span>
+              <span class="gr-game-stat" id="grPbScoreEl">🪙 0</span>
+            </div>
+            <div class="gr-pb-area">
+              <div class="gr-pb-grid" id="grPbGrid"></div>
+            </div>
+          </div>
+
+          <!-- Wallpaper switcher (floats top-right, hidden behind gr-header) -->
+          <div class="gr-wps-row" style="top:calc(env(safe-area-inset-top)+54px)">
+            <button class="gr-wps on" id="gwrp1" style="background:#3949ab" onclick="setGrWp(1)" aria-label="Night"></button>
+            <button class="gr-wps"    id="gwrp2" style="background:#8e24aa" onclick="setGrWp(2)" aria-label="Purple"></button>
+            <button class="gr-wps"    id="gwrp3" style="background:#388e3c" onclick="setGrWp(3)" aria-label="Forest"></button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Memory Add Modal -->
+  <div id="memModal" class="mem-modal hidden" onclick="if(event.target===this)closeMemModal()">
+    <div class="mem-modal-card">
+      <p class="mem-modal-title">📷 Add a memory</p>
+      <input type="file" id="memFileIn" accept="image/*" style="display:none">
+      <button class="mem-pick-btn" id="memPickBtn" onclick="document.getElementById('memFileIn').click()">
+        <span class="mem-pick-ic">📷</span>
+        <span>Choose a photo (optional)</span>
+      </button>
+      <img id="memPreviewImg" class="mem-preview-img hidden" src="" alt="Preview">
+      <textarea id="memCaptionIn" class="mem-caption-in" placeholder="Write something about this memory…" rows="3"></textarea>
+      <div class="mem-modal-btns">
+        <button class="mem-save-btn" onclick="saveMemory()">Save 💛</button>
+        <button class="mem-cancel-btn" onclick="closeMemModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dots"></div>
+</div>
+
+<script>
+/* ===================================================================
+   MUMMA & AAYU — Stage 1  (Home + Kitchen)
+   Customize the CONFIG block. Logic below it usually stays as-is.
+   =================================================================== */
+const CONFIG = {
+  momName:"Mumma",
+  yourPhone:"+917021787066",
+  yourWhatsApp:"917021787066",
+  lat:19.086, lon:72.908, cityLabel:"Mumbai",
+
+  // greeting words by time of day (love emoji added automatically)
+  greetings:{ morning:"Good morning, momma", midday:"Good afternoon, mumma",
+              evening:"Good evening, mummy", night:"Good night, mumma" },
+
+  loveNotes:[
+    "However your day goes, being your son is the luckiest thing about my whole life.",
+    "Thank you for every meal, every prayer, every worry you carry for me. I see all of it.",
+    "Put the world down for a moment today. You've earned all the rest there is.",
+    "Everything good in me started with you. Truly everything.",
+    "No matter how old I get, your voice will always feel like home.",
+    "You raised me with such patience. I'm trying every day to make you proud.",
+    "Be a little selfish today — do one thing just because it makes you happy.",
+    "You are my first friend and my forever favourite person.",
+    "If love could be measured, mine for you wouldn't fit inside this little phone.",
+    "Rest your feet, soften your heart, and let today be kind to you.",
+  ],
+  loveSign:"— with all my love, your son",
+
+  thoughts:[
+    "A calm mind is the best gift you can give your day.",
+    "You are allowed to rest without earning it first.",
+    "Small joys, taken slowly, add up to a happy life.",
+    "Go gently. There is no race to win today.",
+    "Your peace is precious — protect it like treasure.",
+    "You've already done enough to be proud of today.",
+    "Be the calm you wish the day would bring.",
+    "Kindness given returns in ways we never expect.",
+  ],
+
+  memories:[
+    { img:"", caption:"A small ordinary day with you that I'd relive a hundred times." },
+    { img:"", caption:"You, humming in the kitchen. My favourite kind of morning." },
+    { img:"", caption:"Us, dressed up for the festival — best-looking pair in the room." },
+  ],
+
+  defaultReminders:[
+    { text:"Morning tea & medicines", time:"08:00" },
+    { text:"Drink some water", time:"13:00" },
+    { text:"A short evening walk", time:"18:00" },
+  ],
+
+  // Lines Aayu/the app shows when she cares for Aayu (rotates)
+  loveLines:[
+    "Aayu loves momma! 💛",
+    "Aayu loves you, mumma!",
+    "Aayu loves mumma forever!",
+    "You're the best mother in the entire world!",
+    "Aayu loves you the most in the whole world!",
+    "Mumma is Aayu's favourite person ever!",
+    "Aayu feels so safe with you, mumma 💛",
+  ],
+
+  // Optional real audio. Leave "" to use gentle built-in sounds for now.
+  sounds:{ giggle:"", sob:"", music:"", lullaby:"" },  // e.g. giggle:"sounds/giggle.mp3", lullaby:"voice/lullaby.m4a"
+
+  foods:[
+    {emo:"🍼",nm:"Milk"},{emo:"🥣",nm:"Baby food"},{emo:"🥞",nm:"Pancakes"},
+    {emo:"🍲",nm:"Chickpea gravy"},{emo:"🫘",nm:"Moong dal"},{emo:"🍜",nm:"Noodles"},
+    {emo:"🥦",nm:"Veggies"},{emo:"🥕",nm:"Carrot"},{emo:"🍚",nm:"Kheer"},{emo:"🥘",nm:"Khichdi"},
+  ],
+};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const todayKey=()=>new Date().toISOString().slice(0,10);
+const dayIndex=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/86400000);};
+const pick=a=>a.length?a[dayIndex()%a.length]:null;
+const store={get(k,f){try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v);}catch(e){return f;}},
+             set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+/* ---------- Aayu SVG ---------- */
+function aayuSVG(mood,withBib,bc='#bfe3d4',bs='#a9d6c4'){
+  return `<svg class="aayu ${mood} ${withBib?'with-bib':''}" id="aayu" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+   <ellipse cx="78" cy="232" rx="16" ry="13" fill="#f6c9a8"/><ellipse cx="122" cy="232" rx="16" ry="13" fill="#f6c9a8"/>
+   <rect x="64" y="200" width="28" height="30" rx="14" fill="${bc}"/><rect x="108" y="200" width="28" height="30" rx="14" fill="${bc}"/>
+   <path d="M58 150 Q100 130 142 150 L150 205 Q100 224 50 205 Z" fill="${bc}"/>
+   <path d="M58 150 Q100 130 142 150 L146 176 Q100 192 54 176 Z" fill="${bs}"/>
+   <circle cx="100" cy="170" r="4.5" fill="#fff" opacity=".7"/><circle cx="100" cy="186" r="4.5" fill="#fff" opacity=".7"/>
+   <ellipse cx="50" cy="168" rx="13" ry="18" fill="${bc}"/><ellipse cx="150" cy="168" rx="13" ry="18" fill="${bc}"/>
+   <circle cx="46" cy="184" r="11" fill="#f6c9a8"/><circle cx="154" cy="184" r="11" fill="#f6c9a8"/>
+   <g class="bib"><path d="M70 150 Q100 142 130 150 Q132 184 100 190 Q68 184 70 150 Z" fill="#ffd1dc"/><circle cx="100" cy="158" r="7" fill="#ff9bb3"/></g>
+   <circle cx="44" cy="96" r="13" fill="#f6c9a8"/><circle cx="156" cy="96" r="13" fill="#f6c9a8"/>
+   <circle cx="44" cy="96" r="6" fill="#eab59a"/><circle cx="156" cy="96" r="6" fill="#eab59a"/>
+   <circle cx="100" cy="92" r="62" fill="#fbd9bf"/>
+   <path d="M48 70 Q60 30 100 30 Q140 30 152 70 Q150 52 138 46 Q150 60 146 72 Q132 50 116 50 Q126 40 108 42 Q118 32 96 40 Q104 32 84 44 Q70 42 78 54 Q58 52 60 70 Q52 60 48 70 Z" fill="#6b4a36"/>
+   <path d="M100 30 Q108 18 102 14 Q116 20 110 34 Z" fill="#6b4a36"/>
+   <ellipse class="cheek" cx="62" cy="108" rx="14" ry="10"/><ellipse class="cheek" cx="138" cy="108" rx="14" ry="10"/>
+   <g class="eyes-open"><g class="blinkable">
+     <ellipse cx="76" cy="92" rx="11" ry="13" fill="#3a2a26"/><ellipse cx="124" cy="92" rx="11" ry="13" fill="#3a2a26"/>
+     <circle cx="80" cy="87" r="4" fill="#fff"/><circle cx="128" cy="87" r="4" fill="#fff"/>
+     <circle cx="73" cy="96" r="2" fill="#fff" opacity=".6"/><circle cx="121" cy="96" r="2" fill="#fff" opacity=".6"/></g></g>
+   <g class="eyes-arc"><path d="M64 94 Q76 82 88 94" stroke="#3a2a26" stroke-width="5" fill="none" stroke-linecap="round"/>
+     <path d="M112 94 Q124 82 136 94" stroke="#3a2a26" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+   <g class="eyes-closed"><path d="M64 92 Q76 100 88 92" stroke="#3a2a26" stroke-width="4" fill="none" stroke-linecap="round"/>
+     <path d="M112 92 Q124 100 136 92" stroke="#3a2a26" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+   <g class="tears"><path class="tear" d="M68 104 q-5 8 0 12 q5 -4 0 -12" fill="#8fd3f0"/><path class="tear r" d="M132 104 q-5 8 0 12 q5 -4 0 -12" fill="#8fd3f0"/></g>
+   <ellipse cx="100" cy="104" rx="4" ry="3" fill="#eab59a"/>
+   <path class="m m-happy" d="M86 118 Q100 130 114 118" stroke="#c8506b" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <path class="m m-laugh" d="M84 116 Q100 138 116 116 Q100 124 84 116 Z" fill="#c8506b"/>
+   <path class="m m-sad" d="M86 126 Q100 114 114 126" stroke="#c8506b" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <path class="m m-sleep" d="M92 120 Q100 126 108 120" stroke="#c8506b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* ---------- Sound manager (gentle built-in tones; swap in real mp3s via CONFIG.sounds) ---------- */
+const Sound={
+  on:store.get("ma_sfx",true), music:store.get("ma_music",false), ctx:null, musicEl:null,
+  ensure(){ if(!this.ctx){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} },
+  blip(freq,t0,dur,vol,type){ if(!this.ctx)return; const o=this.ctx.currentTime+t0;
+    const g=this.ctx.createGain(),s=this.ctx.createOscillator(); s.type=type||"sine"; s.frequency.value=freq;
+    g.gain.setValueAtTime(0,o); g.gain.linearRampToValueAtTime(vol,o+0.02); g.gain.exponentialRampToValueAtTime(0.001,o+dur);
+    s.connect(g).connect(this.ctx.destination); s.start(o); s.stop(o+dur); },
+  giggle(){ if(!this.on)return; if(CONFIG.sounds.giggle)return this.file(CONFIG.sounds.giggle); this.ensure();
+    [880,1040,990,1180].forEach((f,i)=>this.blip(f,i*0.1,0.12,0.18,"triangle")); },
+  sob(){ if(!this.on)return; if(CONFIG.sounds.sob)return this.file(CONFIG.sounds.sob); this.ensure();
+    [520,430].forEach((f,i)=>this.blip(f,i*0.28,0.34,0.16,"sine")); },
+  pop(){ if(!this.on)return; this.ensure(); this.blip(660,0,0.09,0.14,"square"); },
+  chime(){ if(!this.on)return; this.ensure(); [784,988,1175].forEach((f,i)=>this.blip(f,i*0.08,0.4,0.12,"sine")); },
+  lullabyEl:null,
+  lullaby(start){ if(start){ if(CONFIG.sounds.lullaby){ if(!this.lullabyEl){this.lullabyEl=new Audio(CONFIG.sounds.lullaby);this.lullabyEl.loop=true;this.lullabyEl.volume=.45;} this.lullabyEl.play().catch(()=>{}); } else if(this.on){ this.ensure(); [523,587,659,784,659,587,523,392].forEach((f,i)=>this.blip(f,i*0.44,0.40,0.08,"sine")); } } else { if(this.lullabyEl)this.lullabyEl.pause(); } },
+  file(src){ try{const a=new Audio(src);a.volume=.8;a.play();}catch(e){} },
+  startMusic(){ if(!CONFIG.sounds.music)return; if(!this.musicEl){this.musicEl=new Audio(CONFIG.sounds.music);this.musicEl.loop=true;this.musicEl.volume=.4;} this.musicEl.play().catch(()=>{}); },
+  stopMusic(){ if(this.musicEl)this.musicEl.pause(); },
+};
+
+/* ---------- love toast ---------- */
+let toastT=null;
+function loveToast(msg){
+  const t=$("#toast"); $("#toastText").textContent = msg || pick2(CONFIG.loveLines);
+  t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600);
+}
+let loveIdx=0; function pick2(a){loveIdx=(loveIdx+1)%a.length;return a[loveIdx];}
+
+function hearts(x,y){ for(let i=0;i<5;i++){const h=document.createElement("div");h.className="fheart";h.textContent="💛";
+  h.style.left=(x-12+(Math.random()*40-20))+"px";h.style.top=(y-12)+"px";document.body.appendChild(h);setTimeout(()=>h.remove(),1600);} }
+
+/* =================== HOME PANEL =================== */
+function paintSky(){
+  const h=new Date().getHours(); let mode;
+  if(h>=5&&h<11)mode="morning"; else if(h>=11&&h<16)mode="midday"; else if(h>=16&&h<20)mode="evening"; else mode="night";
+  $("#sky").className="sky "+mode;
+  $("#greeting").innerHTML = CONFIG.greetings[mode]+" 💛";
+  $("#today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+  if(mode==="night"){const box=$("#stars");if(!box.childElementCount){for(let i=0;i<26;i++){const s=document.createElement("span");s.className="star";const sz=Math.random()*2+1;s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${Math.random()*3}s`;box.appendChild(s);}}}
+}
+const WX={0:["Clear","☀️"],1:["Mostly clear","🌤️"],2:["Partly cloudy","⛅"],3:["Cloudy","☁️"],45:["Foggy","🌫️"],48:["Foggy","🌫️"],51:["Drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Drizzle","🌦️"],61:["Rain","🌧️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],80:["Showers","🌧️"],81:["Showers","🌧️"],82:["Heavy showers","⛈️"],95:["Storms","⛈️"],96:["Storms","⛈️"]};
+async function loadWeather(){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.lat}&longitude=${CONFIG.lon}&current=temperature_2m,weather_code`);const d=await r.json();const t=Math.round(d.current.temperature_2m);const[label,ic]=WX[d.current.weather_code]||["",""];$("#wx").innerHTML=`${ic} ${t}°C · ${label} in ${CONFIG.cityLabel}`;}catch(e){$("#wx").textContent=`Have a lovely day in ${CONFIG.cityLabel}`;}}
+function loadDaily(){
+  $("#loveNote").textContent=pick(CONFIG.loveNotes)||"Thinking of you today, Mumma.";
+  $("#loveSign").textContent=CONFIG.loveSign; $("#thought").textContent=pick(CONFIG.thoughts)||"";
+  renderTodayMemory();
+}
+
+/* ---------- User Memories (Change 1) ---------- */
+function getUserMemories(){ return store.get('ma_user_memories',[]); }
+function saveUserMemories(arr){ store.set('ma_user_memories',arr); }
+
+function compressImage(dataURL,maxW,quality){
+  maxW=maxW||800; quality=quality||0.65;
+  return new Promise(function(resolve){
+    var img=new Image();
+    img.onload=function(){
+      var ratio=Math.min(1,maxW/img.width);
+      var canvas=document.createElement('canvas');
+      canvas.width=Math.round(img.width*ratio);
+      canvas.height=Math.round(img.height*ratio);
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      resolve(canvas.toDataURL('image/jpeg',quality));
+    };
+    img.src=dataURL;
+  });
+}
+
+function renderTodayMemory(){
+  var mems=getUserMemories();
+  var holder=$("#memHolder"), cap=$("#memCap"), card=$("#memCard");
+  if(!holder) return;
+  if(!mems||mems.length===0){
+    holder.innerHTML='<div class="mem-empty"><span class="mem-empty-ic">📷</span><span class="mem-empty-txt">Add your first memory 💛</span></div>';
+    if(cap) cap.textContent='';
+    if(card) card.style.display='';
+    return;
+  }
+  var now=new Date();
+  var dayOfYear=Math.round((now-new Date(now.getFullYear(),0,0))/86400000);
+  var m=mems[dayOfYear%mems.length];
+  if(!m){ holder.innerHTML=''; if(cap) cap.textContent=''; return; }
+  if(m.img){
+    holder.innerHTML='<div class="mem-img-wrap"><img class="mem-photo" src="'+m.img+'" alt="Memory"><button class="mem-del-btn" onclick="deleteMemory('+m.id+')" aria-label="Remove">×</button></div>';
+  } else {
+    holder.innerHTML='<div class="mem-ph" style="position:relative"><button class="mem-del-btn" onclick="deleteMemory('+m.id+')" aria-label="Remove">×</button></div>';
+  }
+  if(cap) cap.textContent=m.caption||'';
+  if(card) card.style.display='';
+}
+
+var memSelectedImg='';
+
+function openMemModal(){
+  var modal=$("#memModal"), preview=$("#memPreviewImg"), pickBtn=$("#memPickBtn"), captionIn=$("#memCaptionIn");
+  if(preview){preview.src='';preview.classList.add('hidden');}
+  if(pickBtn) pickBtn.classList.remove('hidden');
+  if(captionIn) captionIn.value='';
+  memSelectedImg='';
+  if(modal) modal.classList.remove('hidden');
+}
+function closeMemModal(){
+  var modal=$("#memModal");
+  if(modal) modal.classList.add('hidden');
+}
+function saveMemory(){
+  var captionIn=$("#memCaptionIn");
+  var caption=captionIn?captionIn.value.trim():'';
+  if(!memSelectedImg&&!caption){
+    if(captionIn){captionIn.style.borderColor='var(--rose)';setTimeout(function(){captionIn.style.borderColor='';},800);}
+    return;
+  }
+  var mems=getUserMemories();
+  mems.push({id:Date.now(),img:memSelectedImg,caption:caption});
+  saveUserMemories(mems);
+  closeMemModal();
+  renderTodayMemory();
+  loveToast('Memory saved! 💛');
+}
+function deleteMemory(id){
+  var mems=getUserMemories().filter(function(m){return m.id!==id;});
+  saveUserMemories(mems);
+  renderTodayMemory();
+  loveToast('Memory removed 🌸');
+}
+function setupMemoryFileInput(){
+  var fileIn=$("#memFileIn");
+  if(!fileIn) return;
+  fileIn.addEventListener('change',function(e){
+    var file=e.target.files[0];
+    if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      compressImage(ev.target.result).then(function(compressed){
+        memSelectedImg=compressed;
+        var preview=$("#memPreviewImg"), pickBtn=$("#memPickBtn");
+        if(preview){preview.src=compressed;preview.classList.remove('hidden');}
+        if(pickBtn) pickBtn.classList.add('hidden');
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+$("#callBtn").href="tel:"+CONFIG.yourPhone; $("#waBtn").href="https://wa.me/"+CONFIG.yourWhatsApp;
+$("#heartTap").addEventListener("click",e=>{hearts(e.clientX,e.clientY);Sound.chime();});
+
+/* reminders */
+const REM="ma_reminders";
+function reminders(){let r=store.get(REM,null);if(r===null){r=CONFIG.defaultReminders.map((x,i)=>({id:"d"+i,...x}));store.set(REM,r);}return r;}
+function checks(){return store.get("ma_checks_"+todayKey(),[]);}
+function setChecks(c){store.set("ma_checks_"+todayKey(),c);}
+function fmtTime(t){const[h,m]=t.split(":").map(Number);const ap=h<12?"AM":"PM";const hh=((h+11)%12)+1;return`${hh}:${String(m).padStart(2,"0")} ${ap}`;}
+function renderRem(){const list=$("#remList");const rems=reminders();const c=checks();list.innerHTML="";
+  if(!rems.length){list.innerHTML='<p style="color:var(--ink-soft);font-weight:600">No reminders today. Add one below 🌸</p>';return;}
+  rems.sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
+  rems.forEach(r=>{const done=c.includes(r.id);const el=document.createElement("div");el.className="rem"+(done?" done":"");
+    el.innerHTML=`<div class="check"></div><span class="txt">${r.text}</span>${r.time?`<span class="time">${fmtTime(r.time)}</span>`:""}<button class="del">×</button>`;
+    el.querySelector(".check").onclick=()=>{let cc=checks();cc=done?cc.filter(x=>x!==r.id):[...cc,r.id];setChecks(cc);renderRem();};
+    el.querySelector(".del").onclick=()=>{store.set(REM,reminders().filter(x=>x.id!==r.id));renderRem();};
+    list.appendChild(el);});}
+$("#remAdd").onclick=()=>{const text=$("#remText").value.trim();const time=$("#remTime").value;if(!text)return;
+  const r=reminders();r.push({id:"u"+Date.now(),text,time});store.set(REM,r);$("#remText").value="";$("#remTime").value="";renderRem();};
+$("#remText").addEventListener("keydown",e=>{if(e.key==="Enter")$("#remAdd").click();});
+function setupNotif(){if(!("Notification"in window))return;if(Notification.permission==="default")Notification.requestPermission();
+  let fired=store.get("ma_fired_"+todayKey(),[]);
+  setInterval(()=>{if(Notification.permission!=="granted")return;const n=new Date();const hh=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+    reminders().forEach(r=>{if(r.time===hh&&!fired.includes(r.id)&&!checks().includes(r.id)){new Notification("A little reminder 🌸",{body:r.text,icon:"icon-192.png"});fired.push(r.id);store.set("ma_fired_"+todayKey(),fired);}});},20000);}
+
+/* =================== KITCHEN =================== */
+let aayuMood="happy";
+function setMood(m){aayuMood=m;const el=$("#aayu");if(el)el.setAttribute("class",`aayu ${m} with-bib`);}
+function renderAayu(){ $("#aayuSlot").innerHTML=aayuSVG(aayuMood,true); }
+
+const FULL_KEY="ma_full", FED_KEY="ma_lastfed";
+function fullness(){ // 0..100, decays gently over time
+  let base=store.get(FULL_KEY,70); let last=store.get(FED_KEY,Date.now());
+  const mins=(Date.now()-last)/60000; let val=Math.max(0, base - mins*1.2); // ~1.2 pts/min
+  return Math.round(val);
+}
+function paintMeter(){const f=fullness();$("#fullFill").style.width=f+"%";
+  $("#meterIc").textContent = f<40?"😢":(f<70?"🍼":"😋");
+  // derive mood from fullness; don't interrupt the brief "laugh" reaction
+  if(aayuMood==="laugh") return;
+  const desired = f<40 ? "hungry" : "happy";
+  if(aayuMood!==desired){ const wasHappy=aayuMood!=="hungry"; setMood(desired); if(desired==="hungry"&&wasHappy)Sound.sob(); }
+}
+function buildFoods(){const row=$("#foodRow");row.innerHTML="";
+  CONFIG.foods.forEach(fd=>{const b=document.createElement("button");b.className="food";
+    b.innerHTML=`<span class="emo">${fd.emo}</span><span class="nm">${fd.nm}</span>`;
+    b.onclick=e=>feed(fd,e.currentTarget);row.appendChild(b);});}
+function feed(fd,btnEl){
+  // fly the food to Aayu's mouth
+  const aayu=$("#aayu"); if(!aayu)return;
+  const br=btnEl.getBoundingClientRect(); const ar=aayu.getBoundingClientRect();
+  const fly=document.createElement("div");fly.className="fly";fly.textContent=fd.emo;
+  fly.style.left=br.left+br.width/2-17+"px";fly.style.top=br.top+"px";document.body.appendChild(fly);
+  requestAnimationFrame(()=>{fly.style.left=ar.left+ar.width/2-17+"px";fly.style.top=ar.top+ar.height*0.42+"px";fly.style.transform="scale(.4)";fly.style.opacity="0";});
+  Sound.pop();
+  setTimeout(()=>{
+    fly.remove();
+    // fill tummy + react
+    const cur=fullness(); store.set(FULL_KEY,Math.min(100,cur+22)); store.set(FED_KEY,Date.now());
+    setMood("laugh"); aayu.classList.add("eat"); Sound.giggle();
+    loveToast(); hearts(ar.left+ar.width/2, ar.top+ar.height*0.3);
+    paintMeter();
+    setTimeout(()=>{aayu.classList.remove("eat"); if(fullness()>=40)setMood("happy");},900);
+  },560);
+}
+
+/* =================== BICHROOM =================== */
+let broomAsleep = false;
+let broomWp = store.get("ma_broom_wp", 1);
+
+function setBroomWp(n){
+  broomWp = n; store.set("ma_broom_wp", n);
+  const s = $("#broomScene"); if(!s) return;
+  s.classList.remove("wp1","wp2","wp3");
+  s.classList.add("wp"+n);
+  document.querySelectorAll(".broom-wps").forEach(b => b.classList.toggle("on", parseInt(b.dataset.wp)===n));
+  if(n===2) buildBroomStars();
+}
+
+function buildBroomStars(){
+  const wrap = $("#broomStarsWrap"); if(!wrap || wrap.childElementCount) return;
+  for(let i=0;i<28;i++){
+    const s=document.createElement("span");
+    const sz=Math.random()*2+1;
+    s.style.cssText=`position:absolute;width:${sz}px;height:${sz}px;border-radius:50%;background:#fff;left:${Math.random()*100}%;top:${Math.random()*100}%;animation:tw ${2+Math.random()*2}s ${Math.random()*3}s infinite ease-in-out`;
+    wrap.appendChild(s);
+  }
+}
+
+function renderBroomAayu(){
+  const slot = $("#broomAayuSlot"); if(!slot) return;
+  slot.innerHTML = dressedAayuHTML(broomAsleep?"sleep":"happy", false);
+}
+
+function toggleBroomSleep(){
+  broomAsleep = !broomAsleep;
+  const lampBtn = $("#broomLampBtn");
+  const lbl = $("#broomLampLbl");
+  const dim = $("#broomDim");
+  const zzz = $("#broomZzz");
+  lampBtn.classList.toggle("lit", !broomAsleep);
+  dim.classList.toggle("on", broomAsleep);
+  zzz.classList.toggle("on", broomAsleep);
+  if(broomAsleep){
+    renderBroomAayu();
+    Sound.lullaby(true);
+    if(lbl) lbl.textContent = "wake up";
+    const hint = $("#broomHint"); if(hint) hint.textContent = "Tap lamp to wake Aayu ☀️";
+    loveToast("Aayu is sleeping peacefully 💤");
+  } else {
+    renderBroomAayu();
+    Sound.lullaby(false);
+    Sound.giggle();
+    if(lbl) lbl.textContent = "tuck in";
+    const hint = $("#broomHint"); if(hint) hint.textContent = "Tap lamp to tuck Aayu in 🕯️";
+    loveToast("Good morning, sleepy Aayu! 🌞");
+    hearts(window.innerWidth/2, window.innerHeight/2);
+  }
+}
+
+function setupBichroom(){
+  setBroomWp(broomWp);
+  const lampBtn = $("#broomLampBtn");
+  if(lampBtn) lampBtn.addEventListener("click",()=>{ Sound.ensure(); toggleBroomSleep(); });
+  const bunnyBtn = $("#broomBunnyBtn");
+  if(bunnyBtn) bunnyBtn.addEventListener("click",e=>{
+    Sound.ensure(); Sound.giggle();
+    loveToast("Aayu loves his bunny! 🐰");
+    hearts(e.clientX, e.clientY);
+    const b=e.currentTarget; b.style.transform="scale(1.2) rotate(12deg)";
+    setTimeout(()=>{ b.style.transform=""; },380);
+  });
+  document.querySelectorAll(".broom-wps").forEach(btn=>btn.addEventListener("click",()=>{
+    setBroomWp(parseInt(btn.dataset.wp)); Sound.pop();
+  }));
+}
+
+/* =================== BATHROOM =================== */
+let bathFoamed = false;
+let bathWp = store.get("ma_bath_wp", 1);
+
+function setBathWp(n){
+  bathWp = n; store.set("ma_bath_wp", n);
+  const s = $("#bathScene"); if(!s) return;
+  s.classList.remove("wp1","wp2","wp3");
+  s.classList.add("wp"+n);
+  document.querySelectorAll(".bath-wps").forEach(b => b.classList.toggle("on", parseInt(b.dataset.wp)===n));
+}
+
+function renderBathAayu(){
+  const slot = $("#bathAayuSlot"); if(!slot) return;
+  if(slot.querySelector(".aayu")) return;
+  const foam = slot.querySelector("#bathFoamWrap");
+  const tmp = document.createElement("div"); tmp.innerHTML = aayuSVG("happy", false);
+  if(foam) slot.insertBefore(tmp.firstChild, foam);
+  else slot.appendChild(tmp.firstChild);
+}
+
+function showBathFoam(){
+  const wrap = $("#bathFoamWrap"); if(!wrap) return;
+  wrap.innerHTML = '';
+  const n = 9 + Math.floor(Math.random()*4);
+  for(let i=0;i<n;i++){
+    const d=document.createElement("div"); d.className="bath-foam-blob";
+    const sz=12+Math.random()*18;
+    d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*82}%;top:${Math.random()*80}px;animation-delay:${Math.random()*2}s`;
+    wrap.appendChild(d);
+  }
+  wrap.classList.add("on");
+}
+
+function clearBathFoam(){
+  const wrap = $("#bathFoamWrap"); if(!wrap) return;
+  wrap.classList.remove("on");
+  setTimeout(()=>{ wrap.innerHTML=''; }, 500);
+}
+
+function spawnBubbles(n){
+  const container = $("#bathBubbles"); if(!container) return;
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const sz = 16 + Math.random()*26;
+      const b = document.createElement("div"); b.className = "bath-bubble";
+      const dur = 3.2 + Math.random()*2.4;
+      b.style.cssText=`width:${sz}px;height:${sz}px;left:${10+Math.random()*78}%;bottom:${28+Math.random()*28}%;animation:bubblfloat ${dur}s linear forwards`;
+      b.addEventListener("click", e=>{
+        Sound.pop(); Sound.giggle();
+        hearts(e.clientX, e.clientY);
+        b.style.cssText += ";transform:scale(0);opacity:0;transition:all .12s";
+        setTimeout(()=>b.remove(), 200);
+      }, {once:true});
+      container.appendChild(b);
+      setTimeout(()=>b.remove(), dur*1000+300);
+    }, i*300 + Math.random()*120);
+  }
+}
+
+function applyBath(type){
+  Sound.ensure();
+  if(type==="soap"){
+    bathFoamed = true;
+    showBathFoam();
+    spawnBubbles(7);
+    Sound.giggle();
+    loveToast("Bubble bath! Aayu loves it! 🧼");
+  } else if(type==="shampoo"){
+    bathFoamed = true;
+    showBathFoam();
+    spawnBubbles(5);
+    Sound.giggle();
+    loveToast("Squeaky clean hair coming up! 🧴");
+  } else if(type==="towel"){
+    Sound.giggle(); Sound.chime();
+    clearBathFoam();
+    if(bathFoamed){
+      bathFoamed = false;
+      loveToast("All fresh and sparkling! ✨");
+      hearts(window.innerWidth/2, window.innerHeight/2);
+      setTimeout(()=>hearts(window.innerWidth*.28, window.innerHeight*.4), 220);
+      setTimeout(()=>hearts(window.innerWidth*.72, window.innerHeight*.4), 420);
+    } else {
+      loveToast("Aayu is all cozy and wrapped up 🤍");
+    }
+  }
+}
+
+function setupBathroom(){
+  setBathWp(bathWp);
+  const s=$("#bathSoapBtn"); if(s) s.addEventListener("click",()=>applyBath("soap"));
+  const sh=$("#bathShampooBtn"); if(sh) sh.addEventListener("click",()=>applyBath("shampoo"));
+  const t=$("#bathTowelBtn"); if(t) t.addEventListener("click",()=>applyBath("towel"));
+  document.querySelectorAll(".bath-wps").forEach(btn=>btn.addEventListener("click",()=>{setBathWp(parseInt(btn.dataset.wp));Sound.pop();}));
+}
+
+/* =================== GARDEN =================== */
+const GARDEN_BABBLES = [
+  "Mumma! 😄","Mamaa maa!","Ba ba ba ba!","Ga goo gaa!","Hehe hehe!",
+  "Waaaa waaa!","Da da daa!","Mumma mumma!","Ooh ooh ooh!","Teee teee!",
+  "Aayuu love Mumma!","Na na na na!","Pa pa pa!","Mwah mwah!","Aaah aah!",
+  "Gigglegiggle!","Mummaaa! 🥰","Boo boo boo!","Eee eee eee!","Yaaay!"
+];
+let gardenWp = store.get("ma_gardenWp", 1);
+let gardenListening = false;
+
+function setGardenWp(n){
+  gardenWp = n;
+  store.set("ma_gardenWp", n);
+  const sc = $("#gardenScene");
+  if(sc){ sc.classList.remove("wp1","wp2","wp3"); sc.classList.add("wp"+n); }
+  document.querySelectorAll(".garden-wps").forEach(b=>b.classList.toggle("on", parseInt(b.id.replace("gwp",""))===n));
+}
+
+function renderGardenAayu(){
+  const slot = $("#gardenAayuSlot");
+  if(slot) slot.innerHTML = dressedAayuHTML("happy", false);
+}
+
+function gardenSpeakBabble(text){
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[^\w\s!?']/g,""));
+  u.pitch = 2.0; u.rate = 0.75; u.volume = 0.9;
+  const voices = window.speechSynthesis.getVoices();
+  const femVoice = voices.find(v=>v.name.toLowerCase().includes("female")||v.name.toLowerCase().includes("samantha")||v.name.toLowerCase().includes("karen")||v.name.toLowerCase().includes("victoria"));
+  if(femVoice) u.voice = femVoice;
+  window.speechSynthesis.speak(u);
+}
+
+function gardenShowSpeech(text){
+  const el = $("#gardenSpeech");
+  if(!el) return;
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.classList.remove("show"), 3200);
+}
+
+function gardenTalkToAayu(){
+  if(gardenListening) return;
+  gardenListening = true;
+  const btn = $("#gardenTalkBtn");
+  const listenEl = $("#gardenListen");
+  const slot = $("#gardenAayuSlot");
+  if(btn){ btn.textContent="👂 Listening…"; btn.classList.add("listening"); }
+  if(listenEl) listenEl.classList.add("on");
+  if(slot) slot.innerHTML = dressedAayuHTML("laugh", false);
+  Sound.ensure();
+  setTimeout(()=>{
+    gardenListening = false;
+    const babble = GARDEN_BABBLES[Math.floor(Math.random()*GARDEN_BABBLES.length)];
+    if(btn){ btn.textContent="🗣️ Talk to Aayu"; btn.classList.remove("listening"); }
+    if(listenEl) listenEl.classList.remove("on");
+    gardenShowSpeech(babble);
+    gardenSpeakBabble(babble);
+    Sound.giggle();
+    loveToast(CONFIG.loveLines[Math.floor(Math.random()*CONFIG.loveLines.length)]);
+    if(slot) slot.innerHTML = dressedAayuHTML("happy", false);
+  }, 2200);
+}
+
+function gardenTapToy(toy){
+  Sound.ensure();
+  if(toy==="ball"){
+    const el = $("#gardenBall");
+    if(el){ el.classList.remove("bouncing"); void el.offsetWidth; el.classList.add("bouncing"); }
+    Sound.giggle();
+    gardenShowSpeech("Wheee! 🎉");
+    loveToast("Aayu loves playing with you! 💛");
+    setTimeout(()=>{ const b=$("#gardenBall"); if(b) b.classList.remove("bouncing"); }, 1800);
+  } else if(toy==="pinwheel"){
+    const el = $("#gardenPinwheel");
+    const blades = $("#pWheelBlades");
+    if(el){ el.classList.remove("spinning"); void el.offsetWidth; el.classList.add("spinning"); }
+    if(blades){ blades.classList.remove("spinning"); void blades.offsetWidth; blades.classList.add("spinning"); }
+    Sound.pop(); Sound.giggle();
+    gardenShowSpeech("Spin spin! 🌀");
+    setTimeout(()=>{ const e=$("#gardenPinwheel");const b=$("#pWheelBlades"); if(e)e.classList.remove("spinning"); if(b)b.classList.remove("spinning"); }, 2600);
+  } else if(toy==="butterfly"){
+    Sound.giggle();
+    gardenShowSpeech("Ooh! 🦋 pretty!");
+    loveToast("You're making Aayu's world magical 🌸");
+    hearts(window.innerWidth*0.7, window.innerHeight*0.38);
+  }
+}
+
+function setupGarden(){
+  setGardenWp(gardenWp);
+  if(window.speechSynthesis) window.speechSynthesis.getVoices();
+}
+
+/* =================== WARDROBE =================== */
+const WD_OUTFITS=[
+  {id:'plain',    nm:'Cozy Onesie', emo:'👶',bc:'#bfe3d4',bs:'#a9d6c4',back:'',front:''},
+  {id:'dino',     nm:'Dinosaur',    emo:'🦕',bc:'#4caf50',bs:'#2e7d32',
+    back:`<path d="M90 220 Q100 248 110 220 Q126 238 118 252 Q100 238 82 252 Q74 238 90 220Z" fill="#2e7d32"/>`,
+    front:`<polygon points="86,44 90,22 94,44" fill="#2e7d32"/><polygon points="96,42 100,16 104,42" fill="#2e7d32"/><polygon points="106,44 110,22 114,44" fill="#2e7d32"/>`},
+  {id:'tiger',    nm:'Tiger',       emo:'🐯',bc:'#ff8c00',bs:'#e65100',back:'',
+    front:`<circle cx="66" cy="36" r="16" fill="#ff8c00"/><circle cx="134" cy="36" r="16" fill="#ff8c00"/><circle cx="66" cy="36" r="8" fill="#5d2800"/><circle cx="134" cy="36" r="8" fill="#5d2800"/><line x1="88" y1="60" x2="82" y2="74" stroke="#5d2800" stroke-width="2.5" stroke-linecap="round"/><line x1="96" y1="56" x2="94" y2="72" stroke="#5d2800" stroke-width="2.5" stroke-linecap="round"/><line x1="104" y1="56" x2="106" y2="72" stroke="#5d2800" stroke-width="2.5" stroke-linecap="round"/><line x1="112" y1="60" x2="118" y2="74" stroke="#5d2800" stroke-width="2.5" stroke-linecap="round"/>`},
+  {id:'lion',     nm:'Lion',        emo:'🦁',bc:'#f0a030',bs:'#c07820',
+    back:`<circle cx="100" cy="96" r="80" fill="#c8900a"/>`,
+    front:`<circle cx="68" cy="32" r="14" fill="#e8a020"/><circle cx="132" cy="32" r="14" fill="#e8a020"/>`},
+  {id:'cat',      nm:'Cat',         emo:'🐱',bc:'#9e9e9e',bs:'#757575',back:'',
+    front:`<polygon points="54,46 66,18 78,46" fill="#9e9e9e"/><polygon points="122,46 134,18 146,46" fill="#9e9e9e"/><polygon points="57,44 66,24 75,44" fill="#ffcdd2"/><polygon points="125,44 134,24 143,44" fill="#ffcdd2"/><line x1="62" y1="118" x2="84" y2="116" stroke="#888" stroke-width="1.5" opacity=".6"/><line x1="62" y1="124" x2="84" y2="124" stroke="#888" stroke-width="1.5" opacity=".6"/><line x1="116" y1="116" x2="138" y2="118" stroke="#888" stroke-width="1.5" opacity=".6"/><line x1="116" y1="124" x2="138" y2="124" stroke="#888" stroke-width="1.5" opacity=".6"/>`},
+  {id:'dog',      nm:'Dog',         emo:'🐶',bc:'#a07050',bs:'#7a5030',back:'',
+    front:`<ellipse cx="36" cy="108" rx="16" ry="30" fill="#8d5a40"/><ellipse cx="164" cy="108" rx="16" ry="30" fill="#8d5a40"/><ellipse cx="36" cy="110" rx="10" ry="22" fill="#b07850"/><ellipse cx="164" cy="110" rx="10" ry="22" fill="#b07850"/>`},
+  {id:'hippo',    nm:'Hippo',       emo:'🦛',bc:'#a0a0b0',bs:'#787890',back:'',
+    front:`<circle cx="68" cy="34" r="14" fill="#a0a0b0"/><circle cx="132" cy="34" r="14" fill="#a0a0b0"/><circle cx="68" cy="34" r="7" fill="#c8c8d8"/><circle cx="132" cy="34" r="7" fill="#c8c8d8"/><ellipse cx="100" cy="107" rx="14" ry="10" fill="#909090" opacity=".8"/><circle cx="96" cy="107" r="4" fill="#707070"/><circle cx="104" cy="107" r="4" fill="#707070"/>`},
+  {id:'pig',      nm:'Pig',         emo:'🐷',bc:'#ffb6c1',bs:'#ff8fa3',back:'',
+    front:`<circle cx="68" cy="34" r="14" fill="#ffb6c1"/><circle cx="132" cy="34" r="14" fill="#ffb6c1"/><circle cx="68" cy="34" r="7" fill="#ff8fa3"/><circle cx="132" cy="34" r="7" fill="#ff8fa3"/><ellipse cx="100" cy="108" rx="13" ry="9" fill="#ff8fa3" opacity=".9"/><circle cx="96" cy="108" r="3.5" fill="#d4406a"/><circle cx="104" cy="108" r="3.5" fill="#d4406a"/>`},
+  {id:'fox',      nm:'Fox',         emo:'🦊',bc:'#e8722a',bs:'#c05018',
+    back:`<path d="M90 222 Q100 248 110 222 Q124 238 116 252 Q100 242 84 252 Q76 238 90 222Z" fill="#e8722a"/><path d="M94 230 Q100 246 106 230 Q106 244 100 248 Q94 244 94 230Z" fill="#fff8f0"/>`,
+    front:`<path d="M80 154 Q100 148 120 154 Q112 196 100 200 Q88 196 80 154Z" fill="#fff8f0"/><polygon points="54,46 66,18 78,46" fill="#e8722a"/><polygon points="122,46 134,18 146,46" fill="#e8722a"/><polygon points="57,44 66,26 75,44" fill="#fff8f0"/><polygon points="125,44 134,26 143,44" fill="#fff8f0"/>`},
+  {id:'elephant', nm:'Elephant',    emo:'🐘',bc:'#909090',bs:'#6a6a6a',back:'',
+    front:`<ellipse cx="26" cy="100" rx="28" ry="36" fill="#909090"/><ellipse cx="174" cy="100" rx="28" ry="36" fill="#909090"/><ellipse cx="26" cy="100" rx="18" ry="24" fill="#b8b8b8"/><ellipse cx="174" cy="100" rx="18" ry="24" fill="#b8b8b8"/>`},
+  {id:'bunny',    nm:'Bunny',       emo:'🐰',bc:'#f0ece4',bs:'#d8d0c0',back:'',
+    front:`<ellipse cx="78" cy="10" rx="11" ry="26" fill="#f0ece4"/><ellipse cx="122" cy="10" rx="11" ry="26" fill="#f0ece4"/><ellipse cx="78" cy="10" rx="6" ry="20" fill="#ffb6c1"/><ellipse cx="122" cy="10" rx="6" ry="20" fill="#ffb6c1"/>`},
+  {id:'bear',     nm:'Bear',        emo:'🐻',bc:'#a05020',bs:'#784010',back:'',
+    front:`<circle cx="68" cy="34" r="16" fill="#8d4018"/><circle cx="132" cy="34" r="16" fill="#8d4018"/><circle cx="68" cy="34" r="9" fill="#c87040"/><circle cx="132" cy="34" r="9" fill="#c87040"/><ellipse cx="100" cy="108" rx="15" ry="11" fill="#b05830" opacity=".8"/>`},
+  {id:'kanhaji',  nm:'Kanhaji',     emo:'🪈',bc:'#ffc107',bs:'#f0a000',special:true,back:'',
+    front:`<path d="M68 36 L72 18 L82 30 L90 14 L100 26 L110 14 L118 30 L128 18 L132 36 Q100 46 68 36Z" fill="#ffd700" stroke="#e8a020" stroke-width="1"/><circle cx="100" cy="25" r="4" fill="#e91e63"/><circle cx="82" cy="30" r="3" fill="#3399ff"/><circle cx="118" cy="30" r="3" fill="#3399ff"/><line x1="100" y1="34" x2="100" y2="4" stroke="#338822" stroke-width="2" stroke-linecap="round"/><line x1="100" y1="34" x2="89" y2="8" stroke="#338822" stroke-width="1.5" stroke-linecap="round"/><line x1="100" y1="34" x2="111" y2="8" stroke="#338822" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="100" cy="6" rx="9" ry="13" fill="#1a7a20"/><ellipse cx="100" cy="5" rx="5" ry="8" fill="#1e88e5"/><ellipse cx="100" cy="4" rx="3" ry="5" fill="#00bcd4"/><circle cx="100" cy="4" r="2.5" fill="#1a237e"/><ellipse cx="89" cy="9" rx="7" ry="10" fill="#1a7a20"/><ellipse cx="89" cy="8" rx="3.5" ry="6" fill="#1e88e5"/><circle cx="89" cy="8" r="2" fill="#1a237e"/><ellipse cx="111" cy="9" rx="7" ry="10" fill="#1a7a20"/><ellipse cx="111" cy="8" rx="3.5" ry="6" fill="#1e88e5"/><circle cx="111" cy="8" r="2" fill="#1a237e"/><path d="M72 164 Q100 176 128 164" fill="none" stroke="#e8a020" stroke-width="4" stroke-linecap="round"/><circle cx="72" cy="164" r="3" fill="#e8a020"/><circle cx="82" cy="169" r="3" fill="#e8a020"/><circle cx="92" cy="172" r="3" fill="#e8a020"/><circle cx="100" cy="174" r="3.5" fill="#ffd700"/><circle cx="108" cy="172" r="3" fill="#e8a020"/><circle cx="118" cy="169" r="3" fill="#e8a020"/><circle cx="128" cy="164" r="3" fill="#e8a020"/><rect x="132" y="178" width="44" height="5" rx="2.5" fill="#c8960a" transform="rotate(-20 132 178)"/><circle cx="139" cy="182" r="1.5" fill="#906800"/><circle cx="145" cy="185" r="1.5" fill="#906800"/><circle cx="151" cy="188" r="1.5" fill="#906800"/><circle cx="157" cy="191" r="1.5" fill="#906800"/>`},
+  {id:'sailor',   nm:'Sailor',      emo:'⚓',bc:'#ffffff',bs:'#e8e8e8',back:'',
+    front:`<path d="M72 152 Q100 162 128 152 L126 158 Q100 168 74 158Z" fill="#1a237e"/><path d="M72 152 Q100 144 128 152 Q126 156 100 162 Q74 156 72 152Z" fill="#283593"/><circle cx="100" cy="162" r="5" fill="#c62828"/><line x1="60" y1="174" x2="140" y2="174" stroke="#1a237e" stroke-width="2.5" opacity=".3"/><line x1="58" y1="184" x2="142" y2="184" stroke="#1a237e" stroke-width="2.5" opacity=".3"/>`},
+  {id:'starry',   nm:'Starry',      emo:'⭐',bc:'#7c43bd',bs:'#5e2d91',back:'',
+    front:`<circle cx="80" cy="168" r="2.5" fill="#fff" opacity=".9"/><circle cx="100" cy="162" r="3" fill="#ffe082"/><circle cx="120" cy="172" r="2" fill="#fff" opacity=".8"/><circle cx="88" cy="186" r="2.5" fill="#ffe082"/><circle cx="112" cy="186" r="2" fill="#fff" opacity=".8"/><circle cx="76" cy="192" r="1.5" fill="#fff" opacity=".7"/><circle cx="122" cy="178" r="1.5" fill="#ffe082"/><circle cx="68" cy="200" r="2" fill="#fff" opacity=".6"/><circle cx="132" cy="200" r="2" fill="#ffe082" opacity=".6"/>`},
+];
+
+const WD_HATS=[
+  {id:'none',   nm:'No Hat',   emo:'✨',svg:''},
+  {id:'party',  nm:'Party Hat',emo:'🎉',svg:`<polygon points="100,2 70,36 130,36" fill="#ff5722"/><line x1="84" y1="28" x2="86" y2="10" stroke="#fff" stroke-width="2" opacity=".7"/><line x1="94" y1="32" x2="96" y2="8" stroke="#fff" stroke-width="2" opacity=".7"/><circle cx="100" cy="4" r="6" fill="#ffeb3b"/><line x1="70" y1="36" x2="58" y2="130" stroke="#aaa" stroke-width="1.5" stroke-dasharray="4,3" opacity=".4"/><line x1="130" y1="36" x2="142" y2="130" stroke="#aaa" stroke-width="1.5" stroke-dasharray="4,3" opacity=".4"/>`},
+  {id:'topi',   nm:'Topi',     emo:'🧢',svg:`<ellipse cx="100" cy="32" rx="40" ry="12" fill="#556b2f"/><path d="M60 32 Q100 14 140 32 Q140 26 100 20 Q60 26 60 32Z" fill="#6a7d38"/><path d="M60 32 Q100 42 140 32 L140 38 Q100 48 60 38Z" fill="#4a5e26"/>`},
+  {id:'beanie', nm:'Beanie',   emo:'🧶',svg:`<path d="M62 46 Q100 20 138 46 Q138 38 100 30 Q62 38 62 46Z" fill="#d32f2f"/><path d="M62 46 Q100 56 138 46 L138 52 Q100 62 62 52Z" fill="#b71c1c"/><path d="M66 42 Q100 52 134 42" fill="none" stroke="#ef9a9a" stroke-width="2"/><circle cx="100" cy="24" r="9" fill="#ef5350"/><circle cx="100" cy="24" r="6" fill="#ff8a80" opacity=".6"/>`},
+  {id:'sunhat', nm:'Sun Hat',  emo:'👒',svg:`<ellipse cx="100" cy="34" rx="54" ry="10" fill="#f9a825"/><path d="M70 34 Q100 8 130 34 Z" fill="#fbc02d"/><path d="M70 34 Q100 40 130 34" fill="none" stroke="#e65100" stroke-width="5" stroke-linecap="round"/>`},
+  {id:'crown',  nm:'Crown',    emo:'👑',svg:`<path d="M62 40 L68 22 L82 36 L100 18 L118 36 L132 22 L138 40 Z" fill="#ff9800"/><path d="M62 40 Q100 50 138 40 L138 46 Q100 56 62 46Z" fill="#e65100"/><circle cx="100" cy="26" r="4.5" fill="#e91e63"/><circle cx="82" cy="36" r="3.5" fill="#9c27b0"/><circle cx="118" cy="36" r="3.5" fill="#9c27b0"/><circle cx="68" cy="38" r="2.5" fill="#4caf50"/><circle cx="132" cy="38" r="2.5" fill="#4caf50"/>`},
+];
+
+const WD_GLASSES=[
+  {id:'none',    nm:'None',    emo:'✨',svg:''},
+  {id:'sunglass',nm:'Sunnies', emo:'😎',svg:`<rect x="58" y="82" width="38" height="24" rx="7" fill="#263238" opacity=".95"/><rect x="104" y="82" width="38" height="24" rx="7" fill="#263238" opacity=".95"/><path d="M96 94 L104 94" stroke="#263238" stroke-width="3.5"/><path d="M58 90 L44 95" stroke="#263238" stroke-width="2.5" stroke-linecap="round"/><path d="M142 90 L156 95" stroke="#263238" stroke-width="2.5" stroke-linecap="round"/><path d="M62 85 L66 89" stroke="#546e7a" stroke-width="2" stroke-linecap="round" opacity=".5"/><path d="M108 85 L112 89" stroke="#546e7a" stroke-width="2" stroke-linecap="round" opacity=".5"/>`},
+  {id:'gandhi',  nm:'Gandhi',  emo:'👓',svg:`<circle cx="76" cy="92" r="18" fill="none" stroke="#888" stroke-width="2.5"/><circle cx="124" cy="92" r="18" fill="none" stroke="#888" stroke-width="2.5"/><path d="M94 92 L106 92" stroke="#888" stroke-width="2.5"/><path d="M58 88 L44 92" stroke="#888" stroke-width="2.5" stroke-linecap="round"/><path d="M142 88 L156 92" stroke="#888" stroke-width="2.5" stroke-linecap="round"/>`},
+  {id:'heart',   nm:'Hearts',  emo:'💕',svg:`<path d="M76 84 Q68 78 64 85 Q60 92 76 102 Q92 92 88 85 Q84 78 76 84Z" fill="#ff8fa3" opacity=".88"/><path d="M124 84 Q116 78 112 85 Q108 92 124 102 Q140 92 136 85 Q132 78 124 84Z" fill="#ff8fa3" opacity=".88"/><path d="M88 88 L112 88" stroke="#ff8fa3" stroke-width="2.5"/><path d="M64 87 L44 92" stroke="#ff8fa3" stroke-width="2.5" stroke-linecap="round"/><path d="M136 87 L156 92" stroke="#ff8fa3" stroke-width="2.5" stroke-linecap="round"/>`},
+  {id:'star',    nm:'Stars',   emo:'⭐',svg:`<polygon points="76,80 79,88 88,88 81,93 84,102 76,97 68,102 71,93 64,88 73,88" fill="#ffeb3b" opacity=".9" stroke="#f9a825" stroke-width="1.2"/><polygon points="124,80 127,88 136,88 129,93 132,102 124,97 116,102 119,93 112,88 121,88" fill="#ffeb3b" opacity=".9" stroke="#f9a825" stroke-width="1.2"/><path d="M88 92 L112 92" stroke="#f9a825" stroke-width="2.5"/><path d="M64 90 L44 93" stroke="#f9a825" stroke-width="2.5" stroke-linecap="round"/><path d="M136 90 L156 93" stroke="#f9a825" stroke-width="2.5" stroke-linecap="round"/>`},
+  {id:'aviator', nm:'Aviator', emo:'🕶️',svg:`<path d="M76 82 Q90 82 90 95 Q90 107 76 107 Q62 107 62 95 Q62 82 76 82Z" fill="#546e7a" opacity=".78"/><path d="M124 82 Q138 82 138 95 Q138 107 124 107 Q110 107 110 95 Q110 82 124 82Z" fill="#546e7a" opacity=".78"/><path d="M90 88 Q100 86 110 88" stroke="#546e7a" stroke-width="2.5" fill="none"/><path d="M62 88 L44 93" stroke="#546e7a" stroke-width="2.5" stroke-linecap="round"/><path d="M138 88 L156 93" stroke="#546e7a" stroke-width="2.5" stroke-linecap="round"/><path d="M64 86 L68 90" stroke="#78909c" stroke-width="2" stroke-linecap="round" opacity=".6"/><path d="M112 86 L116 90" stroke="#78909c" stroke-width="2" stroke-linecap="round" opacity=".6"/>`},
+];
+
+let wdOutfit=store.get('ma_wdOutfit','plain');
+let wdHat   =store.get('ma_wdHat','none');
+let wdGlass =store.get('ma_wdGlass','none');
+let wdWp    =store.get('ma_wdWp',1);
+
+function setWdWp(n){
+  wdWp=n; store.set('ma_wdWp',n);
+  const sc=$('#wdScene');
+  if(sc){sc.classList.remove('wp1','wp2','wp3');sc.classList.add('wp'+n);}
+  document.querySelectorAll('.wd-wps').forEach(b=>b.classList.toggle('on',parseInt(b.id.replace('wwp',''))===n));
+}
+
+function renderWardrobeAayu(){
+  const outfit=WD_OUTFITS.find(o=>o.id===wdOutfit)||WD_OUTFITS[0];
+  const hat   =WD_HATS.find(h=>h.id===wdHat)||WD_HATS[0];
+  const glass =WD_GLASSES.find(g=>g.id===wdGlass)||WD_GLASSES[0];
+  const base=$('#wdAayuBase');
+  if(base) base.innerHTML=aayuSVG('happy',false,outfit.bc,outfit.bs);
+  const bk=$('#wdBackSvg');
+  if(bk) bk.innerHTML=outfit.back;
+  const fr=$('#wdFrontSvg');
+  if(fr) fr.innerHTML=outfit.front+hat.svg+glass.svg;
+  const tag=$('#wdNameTag');
+  if(tag){
+    let nm=outfit.nm+' '+outfit.emo;
+    if(hat.id!=='none') nm+=' · '+hat.nm+' '+hat.emo;
+    if(glass.id!=='none') nm+=' · '+glass.nm+' '+glass.emo;
+    tag.textContent=nm;
+    tag.classList.toggle('special',!!outfit.special);
+  }
+}
+
+function setWdOutfit(id){
+  wdOutfit=id; store.set('ma_wdOutfit',id);
+  document.querySelectorAll('#wdOutfitRow .wd-chip').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+  renderWardrobeAayu(); renderBroomAayu(); renderGardenAayu();
+  Sound.ensure(); Sound.giggle();
+  loveToast(CONFIG.loveLines[Math.floor(Math.random()*CONFIG.loveLines.length)]);
+}
+function setWdHat(id){
+  wdHat=id; store.set('ma_wdHat',id);
+  document.querySelectorAll('#wdHatRow .wd-chip').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+  renderWardrobeAayu(); renderBroomAayu(); renderGardenAayu();
+  Sound.ensure();
+  if(id!=='none'){Sound.chime();loveToast('Aayu loves his new look! 🎀');}
+}
+function setWdGlass(id){
+  wdGlass=id; store.set('ma_wdGlass',id);
+  document.querySelectorAll('#wdGlassRow .wd-chip').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+  renderWardrobeAayu(); renderBroomAayu(); renderGardenAayu();
+  Sound.ensure();
+  if(id!=='none'){Sound.chime();loveToast('So stylish! 😎');}
+}
+
+function buildWardrobeSelectors(){
+  const oRow=$('#wdOutfitRow');
+  WD_OUTFITS.forEach(o=>{
+    const c=document.createElement('button');
+    c.className='wd-chip'+(o.id===wdOutfit?' on':'')+(o.special?' special-chip':'');
+    c.dataset.id=o.id;
+    c.innerHTML=`<span class="emo">${o.emo}</span><span class="nm${o.special?' special':''}">${o.nm}</span>`;
+    c.onclick=()=>setWdOutfit(o.id);
+    oRow.appendChild(c);
+  });
+  const hRow=$('#wdHatRow');
+  WD_HATS.forEach(h=>{
+    const c=document.createElement('button');
+    c.className='wd-chip'+(h.id===wdHat?' on':'');
+    c.dataset.id=h.id;
+    c.innerHTML=`<span class="emo">${h.emo}</span><span class="nm">${h.nm}</span>`;
+    c.onclick=()=>setWdHat(h.id);
+    hRow.appendChild(c);
+  });
+  const gRow=$('#wdGlassRow');
+  WD_GLASSES.forEach(g=>{
+    const c=document.createElement('button');
+    c.className='wd-chip'+(g.id===wdGlass?' on':'');
+    c.dataset.id=g.id;
+    c.innerHTML=`<span class="emo">${g.emo}</span><span class="nm">${g.nm}</span>`;
+    c.onclick=()=>setWdGlass(g.id);
+    gRow.appendChild(c);
+  });
+}
+
+function setupWardrobe(){
+  setWdWp(wdWp);
+  buildWardrobeSelectors();
+}
+
+/* dressedAayuHTML — applies global wardrobe to any room (Change 2)
+   Exceptions: Kitchen (bib) and Bathroom never call this. */
+function dressedAayuHTML(mood,withBib){
+  var o=WD_OUTFITS.find(function(x){return x.id===wdOutfit;})||{id:'plain',bc:'#bfe3d4',bs:'#a9d6c4',back:'',front:''};
+  var h=WD_HATS.find(function(x){return x.id===wdHat;})||{id:'none',svg:''};
+  var g=WD_GLASSES.find(function(x){return x.id===wdGlass;})||{id:'none',svg:''};
+  if(o.id==='plain'&&h.id==='none'&&g.id==='none') return aayuSVG(mood,withBib);
+  return '<div class="wd-aayu-frame">'+
+    '<svg class="wd-back-svg" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">'+o.back+'</svg>'+
+    '<div class="wd-base">'+aayuSVG(mood,withBib,o.bc,o.bs)+'</div>'+
+    '<svg class="wd-front-svg" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">'+o.front+h.svg+g.svg+'</svg>'+
+    '</div>';
+}
+
+/* =================== GAME ROOM =================== */
+// Coins: global, shared with Stage-3 leveling
+let grCoins = store.get('ma_coins', 0);
+function awardCoin(n){
+  n = n || 1;
+  grCoins += n;
+  store.set('ma_coins', grCoins);
+  document.querySelectorAll('.gr-coins-badge').forEach(el => el.textContent = '🪙 ' + grCoins);
+}
+
+// Screen helpers
+const GR_SCREENS = ['grScreenSelect','grScreenStars','grScreenStarsDone','grScreenPeekaboo'];
+function grShowScreen(id){
+  GR_SCREENS.forEach(s => {
+    const el = $('#' + s);
+    if(el) el.classList.toggle('hidden', s !== id);
+  });
+}
+function grShowSelect(){ grStopStars(); grShowScreen('grScreenSelect'); }
+
+// ---------- Stars game ----------
+let grStarTimer = null, grStarSpawner = null, grStarsLeft = 30, grStarScore = 0;
+
+function grStartStars(){
+  Sound.ensure();
+  grStarScore = 0; grStarsLeft = 30;
+  grShowScreen('grScreenStars');
+  const area = $('#grStarArea'); if(area) area.innerHTML = '';
+  grStopStars();
+  grUpdateStarBar();
+  grStarSpawner = setInterval(grSpawnStar, 1050);
+  grStarTimer   = setInterval(() => {
+    grStarsLeft--;
+    grUpdateStarBar();
+    if(grStarsLeft <= 0) grEndStars(false);
+  }, 1000);
+}
+function grStopStars(){
+  clearInterval(grStarTimer);
+  clearInterval(grStarSpawner);
+  grStarTimer = grStarSpawner = null;
+}
+function grUpdateStarBar(){
+  const t = $('#grStarTimerEl'); if(t) t.textContent = '⏱️ ' + grStarsLeft + 's';
+  const s = $('#grStarScoreEl'); if(s) s.textContent = '⭐ ' + grStarScore;
+}
+function grSpawnStar(){
+  const area = $('#grStarArea'); if(!area) return;
+  const el = document.createElement('div');
+  el.className = 'gr-star';
+  const dur = (2.2 + Math.random() * 1.5).toFixed(2);
+  el.style.cssText = 'left:' + (6 + Math.random() * 82) + '%;animation-duration:' + dur + 's';
+  el.textContent = ['⭐','🌟','✨','💫'][Math.floor(Math.random() * 4)];
+  el.addEventListener('click', e => { e.stopPropagation(); grCatchStar(el); });
+  el.addEventListener('animationend', () => { if(!el.classList.contains('caught')) el.remove(); });
+  area.appendChild(el);
+}
+function grCatchStar(el){
+  if(el.classList.contains('caught')) return;
+  el.classList.add('caught');
+  setTimeout(() => el.remove(), 350);
+  grStarScore++;
+  awardCoin();
+  grUpdateStarBar();
+  Sound.giggle();
+  const r = el.getBoundingClientRect();
+  hearts(r.left + r.width / 2, r.top + r.height / 2);
+}
+function grEndStars(manual){
+  grStopStars();
+  const area = $('#grStarArea'); if(area) area.innerHTML = '';
+  grShowScreen('grScreenStarsDone');
+  const sc = $('#grStarFinal'); if(sc) sc.textContent = grStarScore;
+  const msg = $('#grStarMsg');
+  if(msg){
+    if(grStarScore >= 22)      msg.textContent = 'stars! You\'re incredible! 🏆';
+    else if(grStarScore >= 12) msg.textContent = 'stars caught! Amazing! 🌟';
+    else if(grStarScore >= 5)  msg.textContent = 'stars! Lovely catch! 💛';
+    else                       msg.textContent = 'stars — Aayu loves playing with you! 🌙';
+  }
+  if(!manual) loveToast(grStarScore > 0
+    ? 'You caught ' + grStarScore + ' stars for Aayu! 💛'
+    : 'Aayu loves playing with you 🌟');
+}
+
+// ---------- Peekaboo game ----------
+const PB_EMOJIS = ['☁️','🌷','🧸','🌿'];
+let pbActive = -1, pbRoundCoins = 0, pbRevealing = false;
+
+function grStartPeekaboo(){
+  Sound.ensure();
+  pbRoundCoins = 0; pbRevealing = false;
+  grShowScreen('grScreenPeekaboo');
+  grBuildPbGrid();
+  pbNextHide(-1);
+  const sc = $('#grPbScoreEl'); if(sc) sc.textContent = '🪙 0';
+}
+function grBuildPbGrid(){
+  const grid = $('#grPbGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  for(let i = 0; i < 4; i++){
+    const spot = document.createElement('div');
+    spot.className = 'pb-spot';
+    spot.id = 'pbSpot' + i;
+    spot.innerHTML =
+      `<div class="pb-aayu-wrap" id="pbAayu${i}">${dressedAayuHTML('laugh',false)}</div>` +
+      `<div class="pb-obj-wrap"><span class="pb-obj-emoji">${PB_EMOJIS[i]}</span></div>`;
+    spot.addEventListener('click', () => pbTap(i));
+    grid.appendChild(spot);
+  }
+}
+function pbNextHide(prev){
+  let next = Math.floor(Math.random() * 4);
+  if(next === prev) next = (next + 1) % 4;
+  pbActive = next;
+  document.querySelectorAll('.pb-spot').forEach((s, i) => {
+    s.classList.remove('active','revealed','shake');
+    if(i === next) setTimeout(() => s.classList.add('active'), 80);
+  });
+}
+function pbTap(idx){
+  if(pbRevealing) return;
+  const spot = $('#pbSpot' + idx);
+  if(idx !== pbActive){
+    if(spot){ spot.classList.add('shake'); setTimeout(() => spot.classList.remove('shake'), 480); }
+    return;
+  }
+  pbRevealing = true;
+  if(spot){ spot.classList.remove('active'); spot.classList.add('revealed'); }
+  awardCoin();
+  pbRoundCoins++;
+  const sc = $('#grPbScoreEl'); if(sc) sc.textContent = '🪙 ' + pbRoundCoins;
+  Sound.giggle();
+  hearts(window.innerWidth * 0.5, window.innerHeight * 0.45);
+  loveToast(CONFIG.loveLines[Math.floor(Math.random() * CONFIG.loveLines.length)]);
+  setTimeout(() => {
+    if(spot) spot.classList.remove('revealed');
+    pbRevealing = false;
+    pbNextHide(idx);
+  }, 1700);
+}
+
+// Wallpaper
+let grWp = store.get('ma_grWp', 1);
+function setGrWp(n){
+  grWp = n; store.set('ma_grWp', n);
+  const sc = $('#grScene');
+  if(sc){ sc.classList.remove('wp1','wp2','wp3'); sc.classList.add('wp' + n); }
+  document.querySelectorAll('.gr-wps').forEach(b => b.classList.toggle('on', parseInt(b.id.replace('gwrp','')) === n));
+}
+
+function setupGameRoom(){
+  setGrWp(grWp);
+  document.querySelectorAll('.gr-coins-badge').forEach(el => el.textContent = '🪙 ' + grCoins);
+}
+
+/* =================== SLIDER =================== */
+let idx=0; const PANELS=7;
+function go(i){idx=Math.max(0,Math.min(PANELS-1,i));$("#panels").style.transform=`translateX(-${idx*100}%)`;
+  document.querySelectorAll("#dots b").forEach((d,k)=>d.classList.toggle("on",k===idx));
+  $("#navPrev").disabled=idx===0;$("#navNext").disabled=idx===PANELS-1;
+  // entering kitchen: ensure audio context can start (after user gesture)
+  if(idx===1){Sound.ensure(); if(Sound.music)Sound.startMusic();}
+  if(idx===2){Sound.ensure();}
+  if(idx===4){Sound.ensure();}
+  if(idx===6){Sound.ensure();}
+  // stop lullaby when leaving bichroom
+  if(idx!==2 && broomAsleep){Sound.lullaby(false);}
+  // stop star game when leaving game room
+  if(idx!==6 && grStarTimer){ grStopStars(); }
+}
+function buildDots(){const d=$("#dots");["Home","Kitchen","Bichroom","Bathroom","Garden","Wardrobe","Game Room"].forEach((n,k)=>{const b=document.createElement("b");b.innerHTML=`<span class="lbl">${n}</span>`;b.onclick=()=>go(k);d.appendChild(b);});}
+$("#navPrev").onclick=()=>go(idx-1);$("#navNext").onclick=()=>go(idx+1);
+$("#goAayu").onclick=()=>go(1);
+// swipe
+let sx=0,sy=0,sw=false;
+const deck=$("#deck");
+deck.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;sw=true;},{passive:true});
+deck.addEventListener("touchend",e=>{if(!sw)return;sw=false;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4){go(idx+(dx<0?1:-1));}},{passive:true});
+
+/* sound + music toggles */
+$("#sfx").onclick=()=>{Sound.on=!Sound.on;store.set("ma_sfx",Sound.on);$("#sfx").classList.toggle("off",!Sound.on);$("#sfx").textContent=Sound.on?"🔊":"🔇";if(Sound.on)Sound.chime();};
+$("#music").onclick=()=>{Sound.music=!Sound.music;store.set("ma_music",Sound.music);$("#music").classList.toggle("off",!Sound.music);if(Sound.music){Sound.startMusic();if(!CONFIG.sounds.music)loveToast("Add a lullaby file to play music 🎵");}else Sound.stopMusic();};
+$("#sfx").textContent=Sound.on?"🔊":"🔇";$("#sfx").classList.toggle("off",!Sound.on);
+$("#music").classList.toggle("off",!Sound.music);
+
+/* service worker */
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ---------- boot ---------- */
+paintSky(); loadDaily(); renderRem(); setupNotif(); loadWeather(); setupMemoryFileInput();
+renderAayu(); buildFoods(); setupBichroom(); renderBroomAayu(); setupBathroom(); renderBathAayu(); setupGarden(); renderGardenAayu(); setupWardrobe(); renderWardrobeAayu(); setupGameRoom(); buildDots(); buildMeterLoop(); go(0);
+function buildMeterLoop(){ paintMeter(); setInterval(paintMeter,5000); }
+setInterval(paintSky,60000);
+</script>
+</body>
+</html>
